@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0017: Rejection of Automatic Printer Discovery (mDNS / Bonjour)
 
-> **Navigation:** [⬅️ ADR-0016 (Rejection of Windows GDI)](adr-0016-rejection-of-windows-gdi-system-drawing.md) | [ADR Index](README.md) | [ADR-0018 (Connection Pooling) ➡️](adr-0018-connection-pooling-and-persistent-socket-lifecycle.md)
+> **Navigation:** [⬅️ ADR-0016 (Rejection of Windows GDI)](adr-0016-rejection-of-windows-gdi-system-drawing.md) | [ADR Index](readme.md) | [ADR-0018 (Connection Pooling) ➡️](adr-0018-connection-pooling-and-persistent-socket-lifecycle.md)
 
 ---
 
@@ -26,4 +26,4 @@ Including network printer auto-discovery capabilities is **formally rejected**.
 
 ---
 
-> **Navigation:** [⬅️ ADR-0016 (Rejection of Windows GDI)](adr-0016-rejection-of-windows-gdi-system-drawing.md) | [ADR Index](README.md) | [ADR-0018 (Connection Pooling) ➡️](adr-0018-connection-pooling-and-persistent-socket-lifecycle.md)
+> **Navigation:** [⬅️ ADR-0016 (Rejection of Windows GDI)](adr-0016-rejection-of-windows-gdi-system-drawing.md) | [ADR Index](readme.md) | [ADR-0018 (Connection Pooling) ➡️](adr-0018-connection-pooling-and-persistent-socket-lifecycle.md)

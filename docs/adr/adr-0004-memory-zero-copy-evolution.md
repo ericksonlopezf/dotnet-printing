@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0004: Evolution Toward Zero-Copy via `ReadOnlyMemory<byte>`
 
-> **Navigation:** [⬅️ ADR-0003 (Result Pattern)](adr-0003-result-pattern-over-exceptions.md) | [ADR Index](README.md) | [Next: ADR-0005 (Single-Threaded Builder) ➡️](adr-0005-builder-thread-safety-invariants.md)
+> **Navigation:** [⬅️ ADR-0003 (Result Pattern)](adr-0003-result-pattern-over-exceptions.md) | [ADR Index](readme.md) | [Next: ADR-0005 (Single-Threaded Builder) ➡️](adr-0005-builder-thread-safety-invariants.md)
 
 ---
 
@@ -40,4 +40,4 @@ Conversely, drastically altering the signature of `GetBytes()` in `IPrintDocumen
 
 ---
 
-> **Navigation:** [⬅️ ADR-0003 (Result Pattern)](adr-0003-result-pattern-over-exceptions.md) | [ADR Index](README.md) | [Next: ADR-0005 (Single-Threaded Builder) ➡️](adr-0005-builder-thread-safety-invariants.md)
+> **Navigation:** [⬅️ ADR-0003 (Result Pattern)](adr-0003-result-pattern-over-exceptions.md) | [ADR Index](readme.md) | [Next: ADR-0005 (Single-Threaded Builder) ➡️](adr-0005-builder-thread-safety-invariants.md)

@@ -1,0 +1,44 @@
+<!-- Copyright © Erickson Lopez. MIT License. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <IsAotCompatible>false</IsAotCompatible>
+    <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+    <Description>Requirement-Driven 4-Tier End-to-End Verification Test Suite for EricksonLopez.Printing ecosystem.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EricksonLopez.Printing\EricksonLopez.Printing.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.Printing.EscPos\EricksonLopez.Printing.EscPos.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.Printing.EscPos.Imaging\EricksonLopez.Printing.EscPos.Imaging.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.Printing.EscPos.Status\EricksonLopez.Printing.EscPos.Status.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.Printing.Serial\EricksonLopez.Printing.Serial.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.Printing.SignalR\EricksonLopez.Printing.SignalR.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.Printing.Zpl\EricksonLopez.Printing.Zpl.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.Printing.Zpl.Imaging\EricksonLopez.Printing.Zpl.Imaging.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="coverlet.collector">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="EricksonLopez.Result" />
+  </ItemGroup>
+
+</Project>

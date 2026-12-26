@@ -8,7 +8,7 @@ body:
     attributes:
       value: >
         Thank you for suggesting an improvement!
-        Please review our [ADR Catalog](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/adr/README.md)
+        Please review our [ADR Catalog](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/adr/readme.md)
         before submitting to ensure your proposal does not conflict with our Native AOT invariants or systematic rejections.
   - type: textarea
     id: problem

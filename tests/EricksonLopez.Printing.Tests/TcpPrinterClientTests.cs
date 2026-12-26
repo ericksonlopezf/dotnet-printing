@@ -4,6 +4,7 @@ using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using AwesomeAssertions;
 using Microsoft.Extensions.Logging;
@@ -60,6 +61,7 @@ public sealed class TcpPrinterClientTests
             });
 
             var logger = Substitute.For<ILogger<TcpPrinterClient>>();
+            logger.IsEnabled(Arg.Any<LogLevel>()).Returns(true);
             var client = new TcpPrinterClient(new TcpPrinterClientOptions
             {
                 Host = "127.0.0.1",
@@ -101,6 +103,7 @@ public sealed class TcpPrinterClientTests
     public async Task PrintAsync_UnreachableHost_ReturnsSocketErrorWithSpecificCode()
     {
         var logger = Substitute.For<ILogger<TcpPrinterClient>>();
+        logger.IsEnabled(Arg.Any<LogLevel>()).Returns(true);
         var client = new TcpPrinterClient(new TcpPrinterClientOptions
         {
             Host = "invalid_host_that_does_not_exist",
@@ -128,6 +131,7 @@ public sealed class TcpPrinterClientTests
     public async Task PrintAsync_WithLogger_EmptyDocument_LogsDebugMessage()
     {
         var logger = Substitute.For<ILogger<TcpPrinterClient>>();
+        logger.IsEnabled(Arg.Any<LogLevel>()).Returns(true);
         var client = new TcpPrinterClient(new TcpPrinterClientOptions
         {
             Host = "192.168.1.10",
@@ -149,29 +153,46 @@ public sealed class TcpPrinterClientTests
     [Fact]
     public async Task PrintAsync_WhenConnectingTimesOut_ReturnsTimeoutError()
     {
-        var logger = Substitute.For<ILogger<TcpPrinterClient>>();
-        var client = new TcpPrinterClient(new TcpPrinterClientOptions
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start(1);
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        using var backlogFiller1 = new TcpClient();
+        using var backlogFiller2 = new TcpClient();
+
+        try
         {
-            Host = "10.255.255.1",
-            Port = 9100,
-            TimeoutMs = 15
-        }, logger);
+            await backlogFiller1.ConnectAsync(IPAddress.Loopback, port);
+            _ = backlogFiller2.ConnectAsync(IPAddress.Loopback, port);
 
-        var doc = new RawPrintDocument([0x1B, 0x40], "TimeoutDoc");
+            var logger = Substitute.For<ILogger<TcpPrinterClient>>();
+            logger.IsEnabled(Arg.Any<LogLevel>()).Returns(true);
+            var client = new TcpPrinterClient(new TcpPrinterClientOptions
+            {
+                Host = "127.0.0.1",
+                Port = port,
+                TimeoutMs = 25
+            }, logger);
 
-        var result = await client.PrintAsync(doc);
+            var doc = new RawPrintDocument([0x1B, 0x40], "TimeoutDoc");
 
-        result.IsFailure.Should().BeTrue();
-        result.Error.Code.Should().BeOneOf("Printer.Timeout", "Printer.SocketError");
+            var result = await client.PrintAsync(doc);
 
-        if (result.Error.Code == "Printer.Timeout")
+            result.IsFailure.Should().BeTrue();
+            result.Error.Code.Should().BeOneOf("Printer.Timeout", "Printer.SocketError");
+
+            if (result.Error.Code == "Printer.Timeout")
+            {
+                logger.Received(1).Log(
+                    LogLevel.Warning,
+                    Arg.Any<EventId>(),
+                    Arg.Is<object>(o => o.ToString()!.Contains("Timed out after")),
+                    Arg.Any<Exception?>(),
+                    Arg.Any<Func<object, Exception?, string>>());
+            }
+        }
+        finally
         {
-            logger.Received(1).Log(
-                LogLevel.Warning,
-                Arg.Any<EventId>(),
-                Arg.Is<object>(o => o.ToString()!.Contains("Timed out after")),
-                Arg.Any<Exception?>(),
-                Arg.Any<Func<object, Exception?, string>>());
+            listener.Stop();
         }
     }
 
@@ -215,6 +236,7 @@ public sealed class TcpPrinterClientTests
             });
 
             var logger = Substitute.For<ILogger<TcpPrinterClient>>();
+            logger.IsEnabled(Arg.Any<LogLevel>()).Returns(true);
             var client = new TcpPrinterClient(new TcpPrinterClientOptions
             {
                 Host = "127.0.0.1",
@@ -265,7 +287,7 @@ public sealed class TcpPrinterClientTests
     }
 
     [Fact]
-    public async Task PrintAsync_FlushesStreamAndUsesConfigureAwaitFalse()
+    public async Task PrintAsync_WithSynchronizationContext_FlushesStreamAndUsesConfigureAwaitFalse()
     {
         var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();

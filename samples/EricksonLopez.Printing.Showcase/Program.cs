@@ -6,134 +6,54 @@ using EricksonLopez.Printing.Showcase.Levels;
 
 namespace EricksonLopez.Printing.Showcase;
 
-/// <summary>
-/// Provides the entry point for the executable showcase demonstrating the EricksonLopez.Printing suite.
-/// </summary>
 public static class Program
 {
-    /// <summary>
-    /// Executes the showcase application asynchronously.
-    /// </summary>
-    /// <param name="args">The command-line arguments passed to the application.</param>
-    /// <returns>A task representing the asynchronous execution, returning 0 on success.</returns>
+    private static readonly ILevel[] _levels =
+    [
+        new Level00Conceptual(),
+        new Level01QuickStart(),
+        new Level02FullConfiguration(),
+        new Level03RealWorldUseCases(),
+        new Level04AdvancedIntegration(),
+        new Level05ProcessingAndConcurrency(),
+        new Level06ErrorHandlingAndClassification(),
+        new Level07ScalabilityAndThroughput(),
+        new Level08CustomizationAndExtensibility(),
+        new Level09RemoteDispatchSignalR(),
+        new Level10EnterpriseArchitecture(),
+        new Level11ApiCoverageGate()
+    ];
+
     public static async Task<int> Main(string[] args)
     {
-        Console.ForegroundColor = ConsoleColor.Cyan;
-        Console.WriteLine(@"
-╔══════════════════════════════════════════════════════════════════════════════════╗
-║               ERICKSONLOPEZ.PRINTING — OFFICIAL SHOWCASE                         ║
-║               Reference Implementation & Executable Documentation                ║
-╚══════════════════════════════════════════════════════════════════════════════════╝
-");
-        Console.ResetColor();
-
-        var filter = args.Length > 0 ? args[0].ToLowerInvariant() : "all";
-        var totalStopwatch = Stopwatch.StartNew();
+        PrintBanner();
 
         try
         {
-            switch (filter)
+            if (ShouldRunAll(args))
             {
-                case "0":
-                case "level0":
-                case "level00":
-                case "conceptual":
-                    await Level00Conceptual.RunAsync();
-                    break;
-
-                case "1":
-                case "level1":
-                case "level01":
-                case "quickstart":
-                    await Level01QuickStart.RunAsync();
-                    break;
-
-                case "2":
-                case "level2":
-                case "level02":
-                case "config":
-                case "configuration":
-                    await Level02FullConfiguration.RunAsync();
-                    break;
-
-                case "3":
-                case "level3":
-                case "level03":
-                case "usecases":
-                case "realworld":
-                    await Level03RealWorldUseCases.RunAsync();
-                    break;
-
-                case "4":
-                case "level4":
-                case "level04":
-                case "integration":
-                case "imaging":
-                    await Level04AdvancedIntegration.RunAsync();
-                    break;
-
-                case "5":
-                case "level5":
-                case "level05":
-                case "concurrency":
-                case "processing":
-                    await Level05ProcessingAndConcurrency.RunAsync();
-                    break;
-
-                case "6":
-                case "level6":
-                case "level06":
-                case "errors":
-                case "resilience":
-                    await Level06ErrorHandlingAndClassification.RunAsync();
-                    break;
-
-                case "7":
-                case "level7":
-                case "level07":
-                case "scalability":
-                case "throughput":
-                    await Level07ScalabilityAndThroughput.RunAsync();
-                    break;
-
-                case "8":
-                case "level8":
-                case "level08":
-                case "customization":
-                case "extensibility":
-                    await Level08CustomizationAndExtensibility.RunAsync();
-                    break;
-
-                case "9":
-                case "level9":
-                case "level09":
-                case "signalr":
-                case "dispatch":
-                    await Level09RemoteDispatchSignalR.RunAsync();
-                    break;
-
-                case "10":
-                case "level10":
-                case "enterprise":
-                case "status":
-                    await Level10EnterpriseArchitecture.RunAsync();
-                    break;
-
-                case "all":
-                default:
-                    await RunAllLevelsAsync();
-                    break;
+                return await RunAllLevelsAsync();
             }
 
-            totalStopwatch.Stop();
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("\n================================================================================");
-            Console.WriteLine($"  SUMMARY: All requested levels executed successfully.");
-            Console.WriteLine($"  Total Showcase execution time: {totalStopwatch.ElapsedMilliseconds} ms");
-            Console.WriteLine("================================================================================\n");
-            Console.ResetColor();
+            if (args.Length > 0)
+            {
+                var requested = TryResolveLevel(args[0]);
+                if (requested is null)
+                {
+                    Console.WriteLine($"Unknown level argument '{args[0]}'. Use --all (-a) or level 00..11.");
+                    return 1;
+                }
 
-            return 0;
+                await RunSingleLevelAsync(requested);
+                return 0;
+            }
+
+            if (Console.IsInputRedirected)
+            {
+                return await RunAllLevelsAsync();
+            }
+
+            return await RunInteractiveMenuAsync();
         }
         catch (Exception ex)
         {
@@ -145,18 +65,148 @@ public static class Program
         }
     }
 
-    private static async Task RunAllLevelsAsync()
+    private static bool ShouldRunAll(string[] args)
     {
-        await Level00Conceptual.RunAsync();
-        await Level01QuickStart.RunAsync();
-        await Level02FullConfiguration.RunAsync();
-        await Level03RealWorldUseCases.RunAsync();
-        await Level04AdvancedIntegration.RunAsync();
-        await Level05ProcessingAndConcurrency.RunAsync();
-        await Level06ErrorHandlingAndClassification.RunAsync();
-        await Level07ScalabilityAndThroughput.RunAsync();
-        await Level08CustomizationAndExtensibility.RunAsync();
-        await Level09RemoteDispatchSignalR.RunAsync();
-        await Level10EnterpriseArchitecture.RunAsync();
+        for (var i = 0; i < args.Length; i++)
+        {
+            var arg = args[i];
+            if (arg.Equals("--all", StringComparison.OrdinalIgnoreCase)
+                || arg.Equals("-a", StringComparison.OrdinalIgnoreCase)
+                || arg.Equals("all", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static ILevel? TryResolveLevel(string token)
+    {
+        var normalized = token.Trim().ToLowerInvariant();
+        if (normalized.StartsWith("level", StringComparison.Ordinal))
+        {
+            normalized = normalized["level".Length..];
+        }
+
+        if (int.TryParse(normalized, out var levelNumber))
+        {
+            foreach (var level in _levels)
+            {
+                if (level.LevelNumber == levelNumber)
+                {
+                    return level;
+                }
+            }
+        }
+
+        return normalized switch
+        {
+            "conceptual" => _levels[0],
+            "quickstart" => _levels[1],
+            "config" or "configuration" => _levels[2],
+            "usecases" or "realworld" => _levels[3],
+            "integration" or "imaging" => _levels[4],
+            "concurrency" or "processing" => _levels[5],
+            "errors" or "resilience" => _levels[6],
+            "scalability" or "throughput" => _levels[7],
+            "customization" or "extensibility" => _levels[8],
+            "signalr" or "dispatch" => _levels[9],
+            "enterprise" or "status" => _levels[10],
+            "gate" or "coverage" => _levels[11],
+            _ => null
+        };
+    }
+
+    private static async Task<int> RunAllLevelsAsync()
+    {
+        var totalStopwatch = Stopwatch.StartNew();
+
+        foreach (var level in _levels)
+        {
+            var levelSw = Stopwatch.StartNew();
+            await level.RunAsync();
+            levelSw.Stop();
+            Console.WriteLine($"  [Timing] Level {level.LevelNumber:D2} ({level.Title}) finished in {levelSw.ElapsedMilliseconds} ms.");
+        }
+
+        totalStopwatch.Stop();
+        Console.ForegroundColor = ConsoleColor.Green;
+        Console.WriteLine("\n================================================================================");
+        Console.WriteLine($"  SUMMARY: All {_levels.Length} levels (00..11) executed successfully.");
+        Console.WriteLine($"  Total Showcase execution time: {totalStopwatch.ElapsedMilliseconds} ms");
+        Console.WriteLine("================================================================================\n");
+        Console.ResetColor();
+        return 0;
+    }
+
+    private static async Task RunSingleLevelAsync(ILevel level)
+    {
+        var sw = Stopwatch.StartNew();
+        await level.RunAsync();
+        sw.Stop();
+        Console.ForegroundColor = ConsoleColor.Green;
+        Console.WriteLine($"\n  [SUMMARY] Level {level.LevelNumber:D2} ({level.Title}) completed in {sw.ElapsedMilliseconds} ms.\n");
+        Console.ResetColor();
+    }
+
+    private static async Task<int> RunInteractiveMenuAsync()
+    {
+        while (true)
+        {
+            if (!Console.IsOutputRedirected)
+            {
+                Console.Clear();
+            }
+
+            PrintBanner();
+            Console.WriteLine("Select a level to execute:");
+            foreach (var level in _levels)
+            {
+                Console.WriteLine($"  [{level.LevelNumber:D2}] {level.Title}");
+            }
+
+            Console.WriteLine("  [A]  Run all levels sequentially");
+            Console.WriteLine("  [Q]  Quit");
+            Console.Write("\nChoice: ");
+
+            var input = Console.ReadLine();
+            if (input is null || input.Equals("q", StringComparison.OrdinalIgnoreCase))
+            {
+                return 0;
+            }
+
+            if (input.Equals("a", StringComparison.OrdinalIgnoreCase) || input.Equals("all", StringComparison.OrdinalIgnoreCase))
+            {
+                await RunAllLevelsAsync();
+            }
+            else
+            {
+                var selected = TryResolveLevel(input);
+                if (selected is not null)
+                {
+                    await RunSingleLevelAsync(selected);
+                }
+                else
+                {
+                    Console.WriteLine($"Invalid selection '{input}'.");
+                }
+            }
+
+            Console.WriteLine("Press Enter to continue...");
+            _ = Console.ReadLine();
+        }
+    }
+
+    private static void PrintBanner()
+    {
+        Console.ForegroundColor = ConsoleColor.Cyan;
+        Console.WriteLine(@"
+╔══════════════════════════════════════════════════════════════════════════════════╗
+║               ERICKSONLOPEZ.PRINTING — OFFICIAL SHOWCASE                         ║
+║               Reference Implementation & Executable Documentation                ║
+╚══════════════════════════════════════════════════════════════════════════════════╝
+");
+        Console.ResetColor();
     }
 }

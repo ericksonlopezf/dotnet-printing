@@ -5,9 +5,6 @@ using Xunit;
 
 namespace EricksonLopez.Printing.EscPos.Status.Tests;
 
-/// <summary>
-/// Status commands immutability and fuzzing test suite for ESC/POS status parser.
-/// </summary>
 public sealed class EscPosStatusAuditTests
 {
     [Fact]

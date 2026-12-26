@@ -39,12 +39,29 @@ public sealed class SerialPrinterClientOptions
     public Handshake Handshake { get; set; } = Handshake.None;
 
     /// <summary>
-    /// Gets or sets the write timeout in milliseconds. Default is 5000 ms.
+    /// Gets or sets a value indicating whether the Data Terminal Ready (DTR) signal is enabled during serial communication.
+    /// Required by many USB-CDC virtual COM thermal and label printers. Default is <see langword="false"/>.
     /// </summary>
+    public bool DtrEnable { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the Request to Send (RTS) signal is enabled during serial communication.
+    /// Default is <see langword="false"/>.
+    /// </summary>
+    public bool RtsEnable { get; set; }
+
+    /// <summary>
+    /// Gets or sets the write timeout in milliseconds.
+    /// </summary>
+    /// <value>
+    /// A positive duration in milliseconds, or <see cref="System.Threading.Timeout.Infinite"/> (<c>-1</c>) for no timeout.
+    /// The default value is <c>5000</c> milliseconds.
+    /// </value>
     public int WriteTimeoutMs { get; set; } = 5000;
 
     /// <summary>
-    /// Gets or sets the read timeout in milliseconds. Default is 2000 ms.
+    /// Gets or sets the read timeout in milliseconds.
     /// </summary>
+    /// <value>A timeout duration in milliseconds. The default value is <c>2000</c> milliseconds.</value>
     public int ReadTimeoutMs { get; set; } = 2000;
 }

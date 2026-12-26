@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0008: DI Lifecycles and Serial COM Port Contention
 
-> **Navigation:** [⬅️ ADR-0007 (Strongly Typed ZPL Fonts)](adr-0007-strongly-typed-zpl-fonts.md) | [ADR Index](README.md) | [Next: ADR-0009 (Decoupled Satellite Imaging) ➡️](adr-0009-decoupled-satellite-imaging-packages.md)
+> **Navigation:** [⬅️ ADR-0007 (Strongly Typed ZPL Fonts)](adr-0007-strongly-typed-zpl-fonts.md) | [ADR Index](readme.md) | [Next: ADR-0009 (Decoupled Satellite Imaging) ➡️](adr-0009-decoupled-satellite-imaging-packages.md)
 
 ---
 
@@ -11,8 +11,8 @@
 ## Context
 Dependency injection extension methods `AddTcpPrinter` and `AddSerialPrinter` register `IPrinterClient` with `Singleton` lifecycle in `IServiceCollection`:
 ```csharp
-services.AddSingleton<IPrinterClient>(sp => new TcpPrinterClient(...));
-services.AddSingleton<IPrinterClient>(sp => new SerialPrinterClient(...));
+services.AddSingleton<IPrinterClient>(sp => new TcpPrinterClient("192.168.1.50", 9100));
+services.AddSingleton<IPrinterClient>(sp => new SerialPrinterClient("COM3", 9600));
 ```
 For `TcpPrinterClient`, this lifecycle is thread-safe and scalable because each `PrintAsync` invocation allocates a scoped `TcpClient` and `NetworkStream` (*per-call socket*).
 
@@ -35,4 +35,4 @@ However, for `SerialPrinterClient`, physical or virtual COM ports (RS-232 / USB 
 
 ---
 
-> **Navigation:** [⬅️ ADR-0007 (Strongly Typed ZPL Fonts)](adr-0007-strongly-typed-zpl-fonts.md) | [ADR Index](README.md) | [Next: ADR-0009 (Decoupled Satellite Imaging) ➡️](adr-0009-decoupled-satellite-imaging-packages.md)
+> **Navigation:** [⬅️ ADR-0007 (Strongly Typed ZPL Fonts)](adr-0007-strongly-typed-zpl-fonts.md) | [ADR Index](readme.md) | [Next: ADR-0009 (Decoupled Satellite Imaging) ➡️](adr-0009-decoupled-satellite-imaging-packages.md)

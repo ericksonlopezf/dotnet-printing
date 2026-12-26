@@ -26,7 +26,7 @@
 - [ ] Documentation (`docs/`)
 
 ## Quality Checklist
-- [ ] Solution builds with **0 Warnings and 0 Errors** across all target frameworks (.NET 8.0, 9.0, 10.0)
+- [ ] Solution builds with **0 Warnings and 0 Errors** on `.NET 10 LTS` (`net10.0`)
 - [ ] Code follows formatting standards (`dotnet format --verify-no-changes`)
 - [ ] Comprehensive unit tests added or updated (`dotnet test -c Release`)
 - [ ] XML documentation comments (`///`) added or updated for all public APIs (`CS1591` compliant)

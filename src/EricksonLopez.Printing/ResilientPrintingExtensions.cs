@@ -17,7 +17,7 @@ public static class ResilientPrintingExtensions
     /// <param name="logger">The optional logger for telemetry and diagnostics.</param>
     /// <param name="timeProvider">The optional time provider used for backoff delays.</param>
     /// <returns>A decorated <see cref="IPrinterClient"/> with retry support.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
     public static IPrinterClient WithRetry(
         this IPrinterClient client,
         Action<ResilientPrinterOptions>? configure = null,

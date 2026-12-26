@@ -2,12 +2,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>EricksonLopez.Printing.EscPos</AssemblyName>
     <RootNamespace>EricksonLopez.Printing.EscPos</RootNamespace>
     <PackageId>EricksonLopez.Printing.EscPos</PackageId>
-    <Description>Epson ESC/POS thermal receipt command compiler for .NET. Builds POS receipts, text styles, barcodes (Code128), QR codes, cash drawer triggers, and partial paper cuts with 100% Native AOT compatibility.</Description>
-    <PackageTags>$(CommonPackageTags);thermal-printer;receipt-printer;pos;escpos;esc-pos;epson;barcode;code128;qr-code;cash-drawer;native-aot</PackageTags>
+    <Description>Epson ESC/POS thermal receipt command compiler for .NET. Builds POS receipts, text styles, code pages, barcodes (Code128, Code39, EAN-13), QR Model 2 codes, cash drawer triggers, and paper cuts with 100% Native AOT compatibility.</Description>
+    <PackageTags>$(CommonPackageTags);thermal-printer;receipt-printer;pos;esc-pos;epson;barcode;code128;ean13;qr-code;cash-drawer;native-aot</PackageTags>
     <IsPackable>true</IsPackable>
   </PropertyGroup>
 
@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="EricksonLopez.Printing.EscPos.Tests" />
+    <InternalsVisibleTo Include="EricksonLopez.Printing.EscPos.Imaging" />
     <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
   </ItemGroup>
 

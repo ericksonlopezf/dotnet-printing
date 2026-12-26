@@ -10,6 +10,9 @@
     <Project Path="src/EricksonLopez.Printing.Zpl.Imaging/EricksonLopez.Printing.Zpl.Imaging.csproj" />
     <Project Path="src/EricksonLopez.Printing.EscPos.Status/EricksonLopez.Printing.EscPos.Status.csproj" />
   </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/EricksonLopez.Printing.Benchmarks/EricksonLopez.Printing.Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/EricksonLopez.Printing.Showcase/EricksonLopez.Printing.Showcase.csproj" />
   </Folder>
@@ -22,5 +25,6 @@
     <Project Path="tests/EricksonLopez.Printing.SignalR.Tests/EricksonLopez.Printing.SignalR.Tests.csproj" />
     <Project Path="tests/EricksonLopez.Printing.Zpl.Tests/EricksonLopez.Printing.Zpl.Tests.csproj" />
     <Project Path="tests/EricksonLopez.Printing.Zpl.Imaging.Tests/EricksonLopez.Printing.Zpl.Imaging.Tests.csproj" />
+    <Project Path="tests/EricksonLopez.Printing.E2ETests/EricksonLopez.Printing.E2ETests.csproj" />
   </Folder>
 </Solution>

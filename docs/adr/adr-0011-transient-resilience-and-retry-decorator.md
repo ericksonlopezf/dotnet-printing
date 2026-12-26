@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0011: Decorator Pattern for Transient Resilience and Retries
 
-> **Navigation:** [⬅️ ADR-0010 (Structured Observability)](adr-0010-structured-logging-and-observability.md) | [ADR Index](README.md) | [Next: ADR-0012 (Rejection of Local ZPL Renderer) ➡️](adr-0012-rejection-of-local-zpl-rendering-engine.md)
+> **Navigation:** [⬅️ ADR-0010 (Structured Observability)](adr-0010-structured-logging-and-observability.md) | [ADR Index](readme.md) | [Next: ADR-0012 (Rejection of Local ZPL Renderer) ➡️](adr-0012-rejection-of-local-zpl-rendering-engine.md)
 
 ---
 
@@ -34,4 +34,4 @@ We evaluated introducing external dependencies like `Polly` versus hardcoding re
 
 ---
 
-> **Navigation:** [⬅️ ADR-0010 (Structured Observability)](adr-0010-structured-logging-and-observability.md) | [ADR Index](README.md) | [Next: ADR-0012 (Rejection of Local ZPL Renderer) ➡️](adr-0012-rejection-of-local-zpl-rendering-engine.md)
+> **Navigation:** [⬅️ ADR-0010 (Structured Observability)](adr-0010-structured-logging-and-observability.md) | [ADR Index](readme.md) | [Next: ADR-0012 (Rejection of Local ZPL Renderer) ➡️](adr-0012-rejection-of-local-zpl-rendering-engine.md)

@@ -7,7 +7,7 @@ This document provides a comprehensive technical reference for the continuous in
 
 ## 1. System Architecture & CI/CD Pipeline Flow
 
-The deployment lifecycle enforces multi-tier validation: compilation across all target frameworks (.NET 8, 9, 10), static code analysis with zero compiler warning suppressions, test execution with cross-platform code coverage collection, automated mutation testing with Stryker.NET, zero-tolerance compliance checks, and a cryptographically signed package distribution pipeline.
+The deployment lifecycle enforces multi-tier validation: compilation on `.NET 10 LTS` (`net10.0`), static code analysis with zero compiler warning suppressions, test execution with cross-platform code coverage collection, automated mutation testing with Stryker.NET, zero-tolerance compliance checks, and a cryptographically signed package distribution pipeline.
 
 ```mermaid
 flowchart TD
@@ -21,26 +21,27 @@ flowchart TD
         Restore["dotnet restore EricksonLopez.Printing.slnx"]
         Build["dotnet build --configuration Release --no-restore"]
         Format["dotnet format --verify-no-changes"]
-        TestMatrix["dotnet test --collect:'XPlat Code Coverage'<br/>Matrix: net8.0, net9.0, net10.0"]
+        TestMatrix["dotnet test --collect:'XPlat Code Coverage' (Target: net10.0)"]
         PackDryRun["dotnet pack --configuration Release --no-build"]
     end
 
     subgraph Quality["3. Quality Gates & Compliance"]
-        Compliance["repo-compliance.yml<br/>verify-compliance.ps1<br/>- MIT Headers<br/>- Kebab-case docs<br/>- Zero [Obsolete]<br/>- 1 Type per file"]
-        Stryker["mutation-testing.yml<br/>dotnet stryker<br/>- Break at 95%<br/>- Concurrency: 2"]
+        Compliance["repo-compliance.yml | verify-compliance.ps1 | MIT Headers | Kebab-case | 1 Type per file"]
+        Stryker["mutation-testing.yml | dotnet stryker | Break at 95% | Concurrency: 2"]
     end
 
     subgraph ReleaseGate["4. Release Gate Evaluation (publish.yml)"]
-        GateCheck["verify-mutation-gate.js<br/>Evaluates main mutation score"]
+        GateCheck["verify-mutation-gate.js (Evaluates main mutation score)"]
         GateDecision{"Score >= 95%?"}
         ConditionalStryker["Run On-Demand Stryker"]
     end
 
     subgraph Distribution["5. Packaging & Distribution (publish.yml)"]
-        PackFinal["dotnet pack -c Release<br/>Generates .nupkg & .snupkg"]
-        StrongName["Strong Name Signing (EricksonLopez.snk)"]
-        SourceLink["SourceLink Embedding (GitHub)"]
-        NuGetPush["dotnet nuget push --api-key $NUGET_API_KEY<br/>--source api.nuget.org --skip-duplicate"]
+        PackFinal["dotnet pack -c Release (Generates .nupkg & .snupkg)"]
+        StrongName["Strong Name Signing (SNK_KEY / PublicSign=false)"]
+        Attest["Sigstore Attestation (actions/attest-build-provenance)"]
+        NuGetLogin["NuGet OIDC Login (NuGet/login)"]
+        NuGetPush["dotnet nuget push --source api.nuget.org --skip-duplicate"]
     end
 
     Push --> Restore
@@ -56,7 +57,7 @@ flowchart TD
     GateDecision -- "No / Uncached" --> ConditionalStryker --> PackFinal
     GateDecision -- "Yes (Passed)" --> PackFinal
 
-    PackFinal --> StrongName --> SourceLink --> NuGetPush
+    PackFinal --> StrongName --> Attest --> NuGetLogin --> NuGetPush
 ```
 
 ---
@@ -67,16 +68,16 @@ All automated pipelines are located in `.github/workflows/`. Every workflow runs
 
 ### 2.1 Continuous Integration (`.github/workflows/ci.yml`)
 
-* **Purpose:** Validates compilation, code formatting, test suites, cross-platform coverage, and packaging readiness across all target frameworks.
+* **Purpose:** Validates compilation, code formatting, test suites, cross-platform coverage, and packaging readiness on `.NET 10 LTS` (`net10.0`).
 * **Triggers:**
   * `push` to branches: `[main, canonical]`
   * `pull_request` to branches: `[main, canonical]`
 * **Permissions:** `contents: read`, `checks: write`, `pull-requests: write`
-* **Execution Matrix:**
-  * `dotnet-version`: `['8.0.x', '9.0.x', '10.0.x']` (runs across .NET 8, 9, and 10 runtimes)
+* **Execution Runtime:**
+  * `dotnet-version`: `10.0.x` (pure `.NET 10 LTS` runtime floor)
 * **Pipeline Steps:**
   1. **Checkout Code:** `actions/checkout@v4` with `fetch-depth: 0`.
-  2. **Setup .NET SDKs:** `actions/setup-dotnet@v4` installing SDKs 8.0.x, 9.0.x, and 10.0.x.
+  2. **Setup .NET SDK:** `actions/setup-dotnet@v4` installing SDK `10.0.x`.
   3. **Restore Dependencies:** `dotnet restore EricksonLopez.Printing.slnx` using Central Package Management (CPM).
   4. **Build Solution:** `dotnet build EricksonLopez.Printing.slnx --configuration Release --no-restore`.
   5. **Verify Code Formatting:** `dotnet format EricksonLopez.Printing.slnx --verify-no-changes --verbosity diagnostic`.
@@ -90,8 +91,8 @@ All automated pipelines are located in `.github/workflows/`. Every workflow runs
        --results-directory ./TestResults
      ```
   7. **Verify NuGet Packaging:** `dotnet pack EricksonLopez.Printing.slnx --configuration Release --no-build --output ./artifacts-pack`.
-* **Artifacts Produced:** Test results (`test-results.trx`) and Coverlet coverage reports (`coverage.cobertura.xml`).
-* **Secrets Required:** None.
+* **Artifacts Produced:** Test results (`test-results.trx`) and Coverlet coverage reports (`coverage.cobertura.xml`, `coverage.opencover.xml`), plus SonarCloud analysis and Codecov upload.
+* **Secrets Referenced in Workflow:** `SONAR_TOKEN` (optional, enables SonarCloud scan), `CODECOV_TOKEN` (Codecov upload), and `GITHUB_TOKEN`.
 
 ---
 
@@ -140,25 +141,37 @@ All automated pipelines are located in `.github/workflows/`. Every workflow runs
 
 * **Purpose:** Orchestrates the release pipeline to package and deploy all 8 NuGet libraries to NuGet.org upon verified quality gates.
 * **Triggers:**
-  * GitHub Release: `types: [ published ]`
+  * `push` tags matching `v*.*.*`.
   * `workflow_dispatch`: with optional `version` input string.
-* **Permissions:** `contents: read`.
+* **Permissions:** `contents: read` at workflow level; `publish` job requests `id-token: write`, `contents: write`, `attestations: write`, `statuses: read`, `actions: read`.
 * **Jobs & Inter-Workflow Dependencies:**
   * **Job 1: `mutation-gate-check`:** Executes Node.js release gate script `scripts/verify-mutation-gate.js` via `actions/github-script@v7`. Assesses whether the evaluated commit on `main` meets the 95% mutation score baseline.
-  * **Job 2: `stryker-gate` (Conditional):** If `needs_stryker == 'true'`, invokes reusable workflow `./.github/workflows/mutation-testing.yml` with `mutation-level: "Standard"`.
+  * **Job 2: `stryker-gate` (Conditional):** If `needs_stryker == 'true'`, invokes reusable workflow `./.github/workflows/mutation-testing.yml` with `mutation-level: "Standard"` and `run-all: true`.
   * **Job 3: `publish`:** Runs only if mutation quality checks succeed.
-    1. Builds solution in `Release` configuration.
-    2. Executes test suites.
-    3. Runs `dotnet pack EricksonLopez.Printing.slnx --configuration Release --no-build --output ./artifacts-pack`.
-    4. Deploys packages:
+    1. Restores the full Strong Name Key (`SNK_KEY` secret, `PublicSign=false`).
+    2. Builds solution in `Release` configuration (`--no-restore /warnaserror`) and runs tests with OpenCover coverage (uploaded via `CODECOV_TOKEN`).
+    3. Packs all 8 packages into `./nupkgs/` and shreds the temporary private `.snk` key (`git checkout -- EricksonLopez.snk`).
+    4. Emits Sigstore Build Provenance Attestations (`actions/attest-build-provenance`) for `./nupkgs/*.nupkg` and `.snupkg`.
+    5. Authenticates to NuGet.org via OpenID Connect (`NuGet/login`) and pushes packages:
        ```bash
-       dotnet nuget push ./artifacts-pack/*.nupkg \
-         --api-key "$NUGET_API_KEY" \
+       dotnet nuget push ./nupkgs/*.nupkg \
+         --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
          --source https://api.nuget.org/v3/index.json \
          --skip-duplicate
        ```
-* **Secrets Required:**
-  * `NUGET_API_KEY`: Secret API token authorized to push packages under the `EricksonLopez.Printing` namespace on NuGet.org.
+    6. Creates a GitHub Release (`softprops/action-gh-release`) when triggered by a `v*.*.*` tag.
+* **Secrets Referenced in Workflow:**
+  * `SNK_KEY`: Base64-encoded Strong Name RSA private key required for official non-public-signed release assemblies.
+  * `CODECOV_TOKEN`: Codecov upload token for the `publish-gate` coverage report.
+  * *(NuGet publishing authenticates via short-lived OIDC tokens from `NuGet/login` rather than a static NuGet API key secret.)*
+
+---
+
+### 2.5 Release Please (`.github/workflows/release-please.yml`)
+
+* **Purpose:** Automates SemVer bumps and GitHub Releases from Conventional Commits (`skip-changelog: true` in `.release-please-config.json`; `CHANGELOG.md` follows Keep a Changelog v1.1.0).
+* **Triggers:** `push` to `main`.
+* **Pipeline Steps:** Runs `googleapis/release-please-action` against `.release-please-manifest.json`; when a release is created, triggers `publish.yml` via `workflow_dispatch` with the resolved `major.minor.patch` version.
 
 ---
 
@@ -170,14 +183,14 @@ Build properties are centralized at the repository root to guarantee strict cons
 
 | Property | Value | Architectural Justification |
 |---|---|---|
-| `<TargetFrameworks>` | `net8.0;net9.0;net10.0` | Multi-targeting .NET 8 LTS, .NET 9 STS, and .NET 10 preview. |
-| `<LangVersion>` | `latest` | Modern C# language features across all libraries. |
+| `<TargetFramework>` | `net10.0` | Pure `.NET 10 LTS` runtime floor with zero legacy polyfills. |
+| `<LangVersion>` | `14.0` | Explicit C# 14 language version across all libraries. |
 | `<Nullable>` | `enable` | Strict null-safety enforcement. |
-| `<ImplicitUsings>` | `enable` | Clean, standardized imports. |
+| `<ImplicitUsings>` | `disable` | Explicit imports mandatory across every compilation unit. |
 | `<TreatWarningsAsErrors>` | `true` | Zero-warning policy across the entire solution. |
 | `<WarningLevel>` | `5` | Highest compiler diagnostic sensitivity. |
-| `<AnalysisLevel>` | `latest-recommended` | Recommended Roslyn code quality and security rules. |
-| `<IsAotCompatible>` | `true` | Enforces Native AOT trimming and static compilation checks. |
+| `<AnalysisLevel>` | `10.0-recommended` | Explicit .NET 10 recommended Roslyn code quality and security rules. |
+| `<IsAotCompatible>` | `true` *(default)* | Enforces Native AOT trimming and static compilation checks across 7 of 8 packages (`SignalR` overrides to `false` via `EX-AOT-PARTIAL`). |
 | `<EnableTrimAnalyzer>` | `true` | Flags reflection or dynamic features that break dead-code trimming. |
 | `<SignAssembly>` | `true` | Enables strong-name assembly signing when `EricksonLopez.snk` is present. |
 | `<PublishRepositoryUrl>` | `true` | SourceLink metadata embedded into assemblies. |
@@ -196,19 +209,19 @@ All external NuGet package versions are pinned centrally to prevent diamond depe
 
 | Package Identity | Version | Scope |
 |---|---|---|
-| `Microsoft.SourceLink.GitHub` | `8.0.0` | Global Build Tooling |
-| `EricksonLopez.Result` | `2.0.0` | Core Functional Return Types |
-| `Microsoft.Extensions.DependencyInjection.Abstractions` | `10.0.11` | Dependency Injection Interfaces |
-| `Microsoft.Extensions.DependencyInjection` | `10.0.11` | DI Container |
-| `Microsoft.Extensions.Logging.Abstractions` | `10.0.11` | Telemetry & Logging Abstractions |
-| `Microsoft.IO.RecyclableMemoryStream` | `3.0.1` | High-performance pooled streams |
-| `System.IO.Ports` | `9.0.0` | Serial COM Port Transports |
+| `Microsoft.SourceLink.GitHub` | `10.0.401` | Global Build Tooling |
+| `EricksonLopez.Result` | `4.0.0` | Core Functional Return Types |
+| `Microsoft.Extensions.DependencyInjection.Abstractions` | `10.0.12` | Dependency Injection Interfaces |
+| `Microsoft.Extensions.DependencyInjection` | `10.0.12` | DI Container (Tests / Showcase) |
+| `Microsoft.Extensions.Logging.Abstractions` | `10.0.12` | Telemetry & Logging Abstractions |
+| `Microsoft.IO.RecyclableMemoryStream` | `3.0.1` | High-performance pooled streams (`EscPos`) |
+| `System.IO.Ports` | `10.0.12` | Serial COM Port Transports (`Serial`) |
 | `BenchmarkDotNet` | `0.15.8` | Micro-benchmarking framework |
-| `Microsoft.NET.Test.Sdk` | `18.9.0` | Test Runner SDK |
+| `Microsoft.NET.Test.Sdk` | `18.10.1` | Test Runner SDK |
 | `xunit` | `2.9.3` | Unit Testing Framework |
 | `xunit.runner.visualstudio` | `4.0.0` | Visual Studio / VSTest Runner |
 | `AwesomeAssertions` | `9.6.0` | Fluent Assertions |
-| `NSubstitute` | `5.3.0` | Mocking Subsystem |
+| `NSubstitute` | `6.2.0` | Mocking Subsystem |
 | `coverlet.collector` | `10.0.1` | Cross-Platform Code Coverage |
 
 ---
@@ -278,25 +291,26 @@ classDiagram
 
     EricksonLopez_Printing_EscPos --> EricksonLopez_Printing : References
     EricksonLopez_Printing_EscPos_Imaging --> EricksonLopez_Printing_EscPos : References
-    EricksonLopez_Printing_EscPos_Status --> EricksonLopez_Printing_EscPos : References
+    EricksonLopez_Printing_EscPos_Imaging --> EricksonLopez_Printing : References
     EricksonLopez_Printing_Zpl --> EricksonLopez_Printing : References
     EricksonLopez_Printing_Zpl_Imaging --> EricksonLopez_Printing_Zpl : References
+    EricksonLopez_Printing_Zpl_Imaging --> EricksonLopez_Printing : References
     EricksonLopez_Printing_SignalR --> EricksonLopez_Printing : References
     EricksonLopez_Printing_Serial --> EricksonLopez_Printing : References
 ```
 
 ### 4.1 Package Specifications
 
-| Package ID | Project Path | Target Frameworks | Direct Dependencies | Purpose |
+| Package ID | Project Path | Target Framework | Direct Dependencies | Purpose |
 |---|---|---|---|---|
-| `EricksonLopez.Printing` | `src/EricksonLopez.Printing/` | `net8.0;net9.0;net10.0` | `EricksonLopez.Result`<br/>`Microsoft.Extensions.Logging.Abstractions`<br/>`Microsoft.Extensions.DependencyInjection.Abstractions`<br/>`Microsoft.IO.RecyclableMemoryStream` | Core print documents, TCP client, pooled client, resilient retry decorator, and DI extensions. |
-| `EricksonLopez.Printing.EscPos` | `src/EricksonLopez.Printing.EscPos/` | `net8.0;net9.0;net10.0` | `EricksonLopez.Printing` | Pure managed ESC/POS receipt builder with zero reflection. |
-| `EricksonLopez.Printing.EscPos.Imaging` | `src/EricksonLopez.Printing.EscPos.Imaging/` | `net8.0;net9.0;net10.0` | `EricksonLopez.Printing.EscPos` | High-performance bitmap dithering (Floyd-Steinberg, Atkinson, Bayer) and ESC/POS raster column encoding. |
-| `EricksonLopez.Printing.EscPos.Status` | `src/EricksonLopez.Printing.EscPos.Status/` | `net8.0;net9.0;net10.0` | `EricksonLopez.Printing.EscPos` | Real-time bi-directional status query parsing (paper out, drawer open, cover status). |
-| `EricksonLopez.Printing.Zpl` | `src/EricksonLopez.Printing.Zpl/` | `net8.0;net9.0;net10.0` | `EricksonLopez.Printing` | Fluent ZPL II label builder (barcodes, boxes, QR, text fonts, rotations). |
-| `EricksonLopez.Printing.Zpl.Imaging` | `src/EricksonLopez.Printing.Zpl.Imaging/` | `net8.0;net9.0;net10.0` | `EricksonLopez.Printing.Zpl` | Image processing and `^GF` graphic field ASCII hex encoding for Zebra printers. |
-| `EricksonLopez.Printing.SignalR` | `src/EricksonLopez.Printing.SignalR/` | `net8.0;net9.0;net10.0` | `EricksonLopez.Printing` | Real-time Web-to-Edge printing hub, dispatcher, and client abstractions. |
-| `EricksonLopez.Printing.Serial` | `src/EricksonLopez.Printing.Serial/` | `net8.0;net9.0;net10.0` | `EricksonLopez.Printing`<br/>`System.IO.Ports` | Hardware RS-232 / Virtual COM Port serial printer client. |
+| `EricksonLopez.Printing` | `src/EricksonLopez.Printing/` | `net10.0` | `EricksonLopez.Result`<br/>`Microsoft.Extensions.Logging.Abstractions`<br/>`Microsoft.Extensions.DependencyInjection.Abstractions` | Core print documents, TCP client, pooled client, resilient retry decorator, and DI extensions. |
+| `EricksonLopez.Printing.EscPos` | `src/EricksonLopez.Printing.EscPos/` | `net10.0` | `EricksonLopez.Printing`<br/>`Microsoft.IO.RecyclableMemoryStream` | Pure managed ESC/POS receipt builder with zero reflection. |
+| `EricksonLopez.Printing.EscPos.Imaging` | `src/EricksonLopez.Printing.EscPos.Imaging/` | `net10.0` | `EricksonLopez.Printing`<br/>`EricksonLopez.Printing.EscPos` | High-performance bitmap dithering (Floyd-Steinberg and binary threshold) and ESC/POS raster column encoding. |
+| `EricksonLopez.Printing.EscPos.Status` | `src/EricksonLopez.Printing.EscPos.Status/` | `net10.0` | *Zero external/project dependencies* | Real-time bi-directional status query parsing (paper out, drawer open, cover status). |
+| `EricksonLopez.Printing.Zpl` | `src/EricksonLopez.Printing.Zpl/` | `net10.0` | `EricksonLopez.Printing` | Fluent ZPL II label builder (barcodes, boxes, QR, text fonts, rotations). |
+| `EricksonLopez.Printing.Zpl.Imaging` | `src/EricksonLopez.Printing.Zpl.Imaging/` | `net10.0` | `EricksonLopez.Printing`<br/>`EricksonLopez.Printing.Zpl` | Image processing and `^GF` graphic field ASCII hex encoding for Zebra printers. |
+| `EricksonLopez.Printing.SignalR` | `src/EricksonLopez.Printing.SignalR/` | `net10.0` | `EricksonLopez.Printing`<br/>`Microsoft.AspNetCore.App` (`FrameworkReference`) | Real-time Web-to-Edge printing hub, dispatcher, and client abstractions (`IsAotCompatible=false`). |
+| `EricksonLopez.Printing.Serial` | `src/EricksonLopez.Printing.Serial/` | `net10.0` | `EricksonLopez.Printing`<br/>`System.IO.Ports` | Hardware RS-232 / Virtual COM Port serial printer client. |
 
 ---
 

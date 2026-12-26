@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0003: Result Pattern Adoption for Hardware Error Handling
 
-> **Navigation:** [⬅️ ADR-0002 (Native AOT First)](adr-0002-native-aot-first-and-zero-reflection.md) | [ADR Index](README.md) | [Next: ADR-0004 (Zero-Copy Evolution) ➡️](adr-0004-memory-zero-copy-evolution.md)
+> **Navigation:** [⬅️ ADR-0002 (Native AOT First)](adr-0002-native-aot-first-and-zero-reflection.md) | [ADR Index](readme.md) | [Next: ADR-0004 (Zero-Copy Evolution) ➡️](adr-0004-memory-zero-copy-evolution.md)
 
 ---
 
@@ -38,4 +38,4 @@ All transport clients (`TcpPrinterClient`, `SerialPrinterClient`, `ResilientPrin
 
 ---
 
-> **Navigation:** [⬅️ ADR-0002 (Native AOT First)](adr-0002-native-aot-first-and-zero-reflection.md) | [ADR Index](README.md) | [Next: ADR-0004 (Zero-Copy Evolution) ➡️](adr-0004-memory-zero-copy-evolution.md)
+> **Navigation:** [⬅️ ADR-0002 (Native AOT First)](adr-0002-native-aot-first-and-zero-reflection.md) | [ADR Index](readme.md) | [Next: ADR-0004 (Zero-Copy Evolution) ➡️](adr-0004-memory-zero-copy-evolution.md)

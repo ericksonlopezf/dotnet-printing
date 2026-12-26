@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0021: Persistent Pooled TCP Transport for High-Throughput Dedicated Printers
 
-> **Navigation:** [⬅️ ADR-0020 (Physical Idempotency & Non-Retryable Errors)](adr-0020-physical-idempotency-and-non-retryable-transmission-errors.md) | [ADR Index](README.md)
+> **Navigation:** [⬅️ ADR-0020 (Physical Idempotency & Non-Retryable Errors)](adr-0020-physical-idempotency-and-non-retryable-transmission-errors.md) | [ADR Index](readme.md)
 
 ---
 
@@ -76,4 +76,4 @@ We introduce `PooledTcpPrinterClient` as a first-class, opt-in transport impleme
 
 ---
 
-> **Navigation:** [⬅️ ADR-0020 (Physical Idempotency & Non-Retryable Errors)](adr-0020-physical-idempotency-and-non-retryable-transmission-errors.md) | [ADR Index](README.md)
+> **Navigation:** [⬅️ ADR-0020 (Physical Idempotency & Non-Retryable Errors)](adr-0020-physical-idempotency-and-non-retryable-transmission-errors.md) | [ADR Index](readme.md)

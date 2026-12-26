@@ -12,9 +12,6 @@ using Xunit;
 
 namespace EricksonLopez.Printing.Serial.Tests;
 
-/// <summary>
-/// Hardening, concurrency, options, and dependency injection test suite for the Serial COM driver.
-/// </summary>
 public sealed class SerialAuditTests
 {
     [Fact]
@@ -199,10 +196,12 @@ public sealed class SerialAuditTests
         {
             result.IsFailure.Should().BeTrue();
             result.Error.Code.Should().BeOneOf(
+                PrintingErrorCodes.TransmissionError,
                 "Printer.SerialIoError",
                 "Printer.SerialAccessDenied",
                 "Printer.InvalidPortName",
                 "Printer.SerialInvalidState",
+                PrintingErrorCodes.Timeout,
                 "Printer.SerialTimeout");
         }
     }

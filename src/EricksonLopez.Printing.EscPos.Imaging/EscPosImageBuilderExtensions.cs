@@ -18,7 +18,7 @@ public static class EscPosImageBuilderExtensions
     /// <param name="scale">The scale factor (0=normal, 1=double width, 2=double height, 3=quadruple). Defaults to 0.</param>
     /// <param name="maxAllowedDimension">The maximum allowable pixel dimension. Defaults to <see cref="MonochromeBitmapConverter.MaxDimension"/>.</param>
     /// <returns>The current builder instance for fluent chaining.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="builder"/> or <paramref name="bmpBytes"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="builder"/> or <paramref name="bmpBytes"/> is <see langword="null"/>.</exception>
     public static EscPosBuilder Image(
         this EscPosBuilder builder,
         byte[] bmpBytes,
@@ -31,7 +31,7 @@ public static class EscPosImageBuilderExtensions
 
         var (width, height, packed) = MonochromeBitmapConverter.ConvertBmpToPacked1Bit(bmpBytes, algorithm, maxDimension: maxAllowedDimension);
         var command = MonochromeBitmapConverter.BuildEscPosRasterCommand(width, height, packed, scale);
-        return builder.Raw(command);
+        return builder.AppendRawRaster(command);
     }
 
     /// <summary>
@@ -46,7 +46,7 @@ public static class EscPosImageBuilderExtensions
     /// <param name="scale">The scale factor (0=normal, 1=double width, 2=double height, 3=quadruple). Defaults to 0.</param>
     /// <param name="maxAllowedDimension">The maximum allowable pixel dimension. Defaults to <see cref="MonochromeBitmapConverter.MaxDimension"/>.</param>
     /// <returns>The current builder instance for fluent chaining.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/>.</exception>
     [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "Fluent builder extension method provides complete image raster configuration with sensible defaults.")]
     [SuppressMessage("csharpsquid", "S107", Justification = "Fluent builder extension method provides complete image raster configuration with sensible defaults.")]
     public static EscPosBuilder Image(
@@ -63,7 +63,7 @@ public static class EscPosImageBuilderExtensions
 
         var packed = MonochromeBitmapConverter.ConvertRgbToPacked1Bit(width, height, pixelData, bytesPerPixel, algorithm, maxDimension: maxAllowedDimension);
         var command = MonochromeBitmapConverter.BuildEscPosRasterCommand(width, height, packed, scale);
-        return builder.Raw(command);
+        return builder.AppendRawRaster(command);
     }
 
     /// <summary>
@@ -75,7 +75,7 @@ public static class EscPosImageBuilderExtensions
     /// <param name="packedRaster">The packed 1-bit raster data where 1 represents black and 0 represents white.</param>
     /// <param name="scale">The scale factor (0=normal, 1=double width, 2=double height, 3=quadruple). Defaults to 0.</param>
     /// <returns>The current builder instance for fluent chaining.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/>.</exception>
     public static EscPosBuilder RasterImage(
         this EscPosBuilder builder,
         int width,
@@ -86,6 +86,6 @@ public static class EscPosImageBuilderExtensions
         ArgumentNullException.ThrowIfNull(builder);
 
         var command = MonochromeBitmapConverter.BuildEscPosRasterCommand(width, height, packedRaster, scale);
-        return builder.Raw(command);
+        return builder.AppendRawRaster(command);
     }
 }

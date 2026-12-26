@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0001: Package Segregation and Satellite Architecture
 
-> **Navigation:** `[Home]` | [ADR Index](README.md) | [Next: ADR-0002 (Native AOT First) ➡️](adr-0002-native-aot-first-and-zero-reflection.md)
+> **Navigation:** `[Home]` | [ADR Index](readme.md) | [Next: ADR-0002 (Native AOT First) ➡️](adr-0002-native-aot-first-and-zero-reflection.md)
 
 ---
 
@@ -42,4 +42,4 @@ A modular architecture is established, segmented into highly cohesive NuGet pack
 
 ---
 
-> **Navigation:** `[Home]` | [ADR Index](README.md) | [Next: ADR-0002 (Native AOT First) ➡️](adr-0002-native-aot-first-and-zero-reflection.md)
+> **Navigation:** `[Home]` | [ADR Index](readme.md) | [Next: ADR-0002 (Native AOT First) ➡️](adr-0002-native-aot-first-and-zero-reflection.md)

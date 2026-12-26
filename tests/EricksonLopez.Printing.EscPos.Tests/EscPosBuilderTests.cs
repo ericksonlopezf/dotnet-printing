@@ -86,9 +86,9 @@ public sealed class EscPosBuilderTests
         {
             0x1B, 0x45, 0x01, // Bold true
             0x1B, 0x45, 0x00, // Bold false
-            0x1D, 0x21, 0x20, // Double width only
-            0x1D, 0x21, 0x01, // Double height only
-            0x1D, 0x21, 0x21, // Double width + height
+            0x1D, 0x21, 0x10, // Double width only (bit 4)
+            0x1D, 0x21, 0x01, // Double height only (bit 0)
+            0x1D, 0x21, 0x11, // Double width + height (bit 4 | bit 0)
             0x1D, 0x21, 0x00  // Normal size
         });
     }
@@ -118,7 +118,7 @@ public sealed class EscPosBuilderTests
     }
 
     [Fact]
-    public void Divider_ProducesSpecifiedWidthAndCharacter()
+    public void Divider_ExplicitWidthAndChar_ProducesSpecifiedWidthAndCharacter()
     {
         using var builder = new EscPosBuilder(safeMode: false);
         var doc = builder.Divider(10, '*').Build();
@@ -166,7 +166,7 @@ public sealed class EscPosBuilderTests
     }
 
     [Fact]
-    public void FeedAndCut_ProducesCorrectEscPosCommands()
+    public void FeedAndCut_ValidCountsAndModes_ProducesCorrectEscPosCommands()
     {
         using var builder = new EscPosBuilder(safeMode: false);
         var doc = builder
@@ -222,7 +222,7 @@ public sealed class EscPosBuilderTests
     }
 
     [Fact]
-    public void Raw_AppendsBytesDirectly()
+    public void Raw_SafeModeDisabled_AppendsBytesDirectly()
     {
         using var builder = new EscPosBuilder(safeMode: false);
         byte[] customCmd = [0x1B, 0x74, 0x02];
@@ -233,7 +233,7 @@ public sealed class EscPosBuilderTests
     }
 
     [Fact]
-    public void Underline_EmitsCorrectOpcodes()
+    public void Underline_ValidModes_EmitsCorrectOpcodes()
     {
         using var builder = new EscPosBuilder(safeMode: false);
         var doc = builder
@@ -258,7 +258,7 @@ public sealed class EscPosBuilderTests
     }
 
     [Fact]
-    public void FontSize_EmitsCorrectOpcodes()
+    public void FontSize_ValidMultipliers_EmitsCorrectOpcodes()
     {
         using var builder = new EscPosBuilder(safeMode: false);
         var doc = builder
@@ -531,7 +531,7 @@ public sealed class EscPosBuilderTests
     }
 
     [Fact]
-    public void OpenCashDrawer_EmitsExactPulseOpcodeSequence()
+    public void OpenCashDrawer_DefaultPin_EmitsExactPulseOpcodeSequence()
     {
         using var builder = new EscPosBuilder(safeMode: false);
         var doc = builder.OpenCashDrawer().Build();
@@ -539,7 +539,7 @@ public sealed class EscPosBuilderTests
     }
 
     [Fact]
-    public void QrCode_EmitsExactModelAndStoreOpcodes()
+    public void QrCode_ValidPayload_EmitsExactModelAndStoreOpcodes()
     {
         using var builder = new EscPosBuilder(safeMode: false);
         var doc = builder.QrCode("ABC", moduleSize: 5, errorCorrection: EscPosQrErrorCorrection.M).Build();

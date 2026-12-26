@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0007: Typed ZPL Font Overload with `ZplFont` Enum
 
-> **Navigation:** [⬅️ ADR-0006 (ZplBuilder Resource Management)](adr-0006-zpl-builder-resource-management.md) | [ADR Index](README.md) | [Next: ADR-0008 (DI Lifecycles & Serial Concurrency) ➡️](adr-0008-di-client-lifecycles-and-serial-concurrency.md)
+> **Navigation:** [⬅️ ADR-0006 (ZplBuilder Resource Management)](adr-0006-zpl-builder-resource-management.md) | [ADR Index](readme.md) | [Next: ADR-0008 (DI Lifecycles & Serial Concurrency) ➡️](adr-0008-di-client-lifecycles-and-serial-concurrency.md)
 
 ---
 
@@ -54,4 +54,4 @@ In version v1.0.0, the `Text` method accepted `char font = '0'`. While flexible,
 
 ---
 
-> **Navigation:** [⬅️ ADR-0006 (ZplBuilder Resource Management)](adr-0006-zpl-builder-resource-management.md) | [ADR Index](README.md) | [Next: ADR-0008 (DI Lifecycles & Serial Concurrency) ➡️](adr-0008-di-client-lifecycles-and-serial-concurrency.md)
+> **Navigation:** [⬅️ ADR-0006 (ZplBuilder Resource Management)](adr-0006-zpl-builder-resource-management.md) | [ADR Index](readme.md) | [Next: ADR-0008 (DI Lifecycles & Serial Concurrency) ➡️](adr-0008-di-client-lifecycles-and-serial-concurrency.md)

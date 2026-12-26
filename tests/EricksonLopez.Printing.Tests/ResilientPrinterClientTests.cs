@@ -217,6 +217,7 @@ public sealed class ResilientPrinterClientTests
         var inner = Substitute.For<IPrinterClient>();
         var doc = new RawPrintDocument([0x1B, 0x40], "LogDoc");
         var logger = Substitute.For<Microsoft.Extensions.Logging.ILogger<ResilientPrinterClient>>();
+        logger.IsEnabled(Arg.Any<Microsoft.Extensions.Logging.LogLevel>()).Returns(true);
 
         var attempts = 0;
         inner.PrintAsync(doc, Arg.Any<CancellationToken>())

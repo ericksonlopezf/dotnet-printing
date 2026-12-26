@@ -41,4 +41,19 @@ public sealed record EscPosPrinterStatus
     /// Gets a value indicating whether an automatic paper cutter error has occurred.
     /// </summary>
     public bool HasCutterError { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether a recoverable mechanical error flag (bit 2 of <c>DLE EOT 3</c>) is active.
+    /// </summary>
+    public bool HasRecoverableError { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether an auto-recoverable error such as printhead overheat (bit 6 of <c>DLE EOT 3</c>) is active.
+    /// </summary>
+    public bool HasAutoRecoverableError { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether an unrecoverable hardware error flag (bit 5 of <c>DLE EOT 3</c>) is active.
+    /// </summary>
+    public bool HasUnrecoverableError { get; init; }
 }

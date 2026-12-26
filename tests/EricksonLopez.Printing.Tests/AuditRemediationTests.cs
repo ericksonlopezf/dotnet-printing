@@ -11,10 +11,6 @@ using Xunit;
 
 namespace EricksonLopez.Printing.Tests;
 
-/// <summary>
-/// Exhaustive verification suite proving audit findings for the core Printing engine
-/// have been remediated cleanly across all target frameworks.
-/// </summary>
 public sealed class AuditRemediationTests
 {
     #region FIND-PRINT-008: ResilientPrinterClient Transmission Error Safety

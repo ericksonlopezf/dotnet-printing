@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0005: Single-Threaded Invariant in Command Builders
 
-> **Navigation:** [⬅️ ADR-0004 (Zero-Copy Evolution)](adr-0004-memory-zero-copy-evolution.md) | [ADR Index](README.md) | [Next: ADR-0006 (ZplBuilder Resource Management) ➡️](adr-0006-zpl-builder-resource-management.md)
+> **Navigation:** [⬅️ ADR-0004 (Zero-Copy Evolution)](adr-0004-memory-zero-copy-evolution.md) | [ADR Index](readme.md) | [Next: ADR-0006 (ZplBuilder Resource Management) ➡️](adr-0006-zpl-builder-resource-management.md)
 
 ---
 
@@ -33,4 +33,4 @@ Builders are transient, sequential construction objects designed to execute with
 
 ---
 
-> **Navigation:** [⬅️ ADR-0004 (Zero-Copy Evolution)](adr-0004-memory-zero-copy-evolution.md) | [ADR Index](README.md) | [Next: ADR-0006 (ZplBuilder Resource Management) ➡️](adr-0006-zpl-builder-resource-management.md)
+> **Navigation:** [⬅️ ADR-0004 (Zero-Copy Evolution)](adr-0004-memory-zero-copy-evolution.md) | [ADR Index](readme.md) | [Next: ADR-0006 (ZplBuilder Resource Management) ➡️](adr-0006-zpl-builder-resource-management.md)

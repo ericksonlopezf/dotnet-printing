@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0010: Structured Telemetry with Null-Logger Fallback
 
-> **Navigation:** [⬅️ ADR-0009 (Decoupled Satellite Imaging)](adr-0009-decoupled-satellite-imaging-packages.md) | [ADR Index](README.md) | [Next: ADR-0011 (Resilience Decorator) ➡️](adr-0011-transient-resilience-and-retry-decorator.md)
+> **Navigation:** [⬅️ ADR-0009 (Decoupled Satellite Imaging)](adr-0009-decoupled-satellite-imaging-packages.md) | [ADR Index](readme.md) | [Next: ADR-0011 (Resilience Decorator) ➡️](adr-0011-transient-resilience-and-retry-decorator.md)
 
 ---
 
@@ -33,4 +33,4 @@ However, mandating an `ILogger<T>` instance in public client constructors forces
 
 ---
 
-> **Navigation:** [⬅️ ADR-0009 (Decoupled Satellite Imaging)](adr-0009-decoupled-satellite-imaging-packages.md) | [ADR Index](README.md) | [Next: ADR-0011 (Resilience Decorator) ➡️](adr-0011-transient-resilience-and-retry-decorator.md)
+> **Navigation:** [⬅️ ADR-0009 (Decoupled Satellite Imaging)](adr-0009-decoupled-satellite-imaging-packages.md) | [ADR Index](readme.md) | [Next: ADR-0011 (Resilience Decorator) ➡️](adr-0011-transient-resilience-and-retry-decorator.md)

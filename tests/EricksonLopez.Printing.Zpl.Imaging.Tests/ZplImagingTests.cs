@@ -70,7 +70,7 @@ public sealed class ZplImagingTests
     }
 
     [Fact]
-    public void GraphicField_AppendsDirectlyToZplBuilder()
+    public void GraphicField_ValidRaster_AppendsDirectlyToZplBuilder()
     {
         var doc = new ZplBuilder()
             .GraphicField(30, 40, 8, 1, [0xA5])

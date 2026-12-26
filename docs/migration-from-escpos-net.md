@@ -1,6 +1,6 @@
 # Migration Guide from ESCPOS_NET to EricksonLopez.Printing
 
-> **Navigation:** [⬅️ Web-to-Edge Guide](web-to-edge-guide.md) | [Documentation Index](README.md) | [Next: Migration from BinaryKits.Zpl ➡️](migration-from-binarykits-zpl.md)
+> **Navigation:** [⬅️ Web-to-Edge Guide](web-to-edge-guide.md) | [Documentation Index](readme.md) | [Next: Migration from BinaryKits.Zpl ➡️](migration-from-binarykits-zpl.md)
 
 ---
 
@@ -12,7 +12,7 @@ This guide assists engineering teams in migrating existing codebases from the le
 
 | Dimension | ESCPOS_NET | EricksonLopez.Printing |
 |---|---|---|
-| **.NET Runtime** | .NET Standard 2.0 / Legacy Framework | .NET 8 / .NET 9 / .NET 10 Multi-Targeting |
+| **.NET Runtime** | .NET Standard 2.0 / Legacy Framework | Pure .NET 10 LTS (`net10.0`) |
 | **Native AOT** | Incompatible (reflection, dynamic dependencies) | 100% Verified Compatible (`IsAotCompatible=true`) |
 | **Error Handling** | Uncontrolled runtime exception throwing | Functional `Result<bool>` with canonical error codes |
 | **Dependency Injection** | No official Microsoft DI integration | First-class: `services.AddTcpPrinter(...)`, `AddSerialPrinter(...)` |
@@ -99,4 +99,4 @@ if (result.IsFailure)
 
 ---
 
-> **Navigation:** [⬅️ Web-to-Edge Guide](web-to-edge-guide.md) | [Documentation Index](README.md) | [Next: Migration from BinaryKits.Zpl ➡️](migration-from-binarykits-zpl.md)
+> **Navigation:** [⬅️ Web-to-Edge Guide](web-to-edge-guide.md) | [Documentation Index](readme.md) | [Next: Migration from BinaryKits.Zpl ➡️](migration-from-binarykits-zpl.md)

@@ -6,7 +6,7 @@ Answers to common architectural, operational, and development questions regardin
 ---
 
 ### 1. What exactly is `EricksonLopez.Printing`?
-It is a modern, high-performance, zero-allocation .NET (8.0, 9.0, and 10.0) library ecosystem designed to compile and stream raw printer bytecode directly to Point-of-Sale thermal receipt printers (ESC/POS) and industrial label printers (Zebra ZPL II) over raw TCP sockets, RS-232 serial COM ports, and remote SignalR WebSocket bridges.
+It is a modern, high-performance, zero-allocation `.NET 10.0 LTS` (`net10.0`) library ecosystem designed to compile and stream raw printer bytecode directly to Point-of-Sale thermal receipt printers (ESC/POS) and industrial label printers (Zebra ZPL II) over raw TCP sockets, RS-232 serial COM ports, and remote SignalR WebSocket bridges.
 
 ---
 
@@ -18,7 +18,7 @@ It is a modern, high-performance, zero-allocation .NET (8.0, 9.0, and 10.0) libr
 ### 3. How does it differ from `ESCPOS_NET` or `BinaryKits.Zpl`?
 - **Exception-Free Railway Handling**: Uses `EricksonLopez.Result` with strongly-typed error codes (`PrintingErrorCodes`). Hardware drops and network timeouts never throw unhandled exceptions into application business logic.
 - **Zero-Allocation Architecture**: Uses `RecyclableMemoryStreamManager`, sliding-window line buffers, and `ArrayPool<byte>` to avoid promoting byte buffers into the Large Object Heap (LOH).
-- **Native AOT & Trimming**: Engineered with `<IsAotCompatible>true</IsAotCompatible>` and zero unpreserved dynamic reflection, compiling single-file Native AOT binaries that boot in under 15ms.
+- **Native AOT & Trimming**: Core, ESC/POS, ZPL, Imaging, Status, and Serial packages compile with `<IsAotCompatible>true</IsAotCompatible>` and `<EnableTrimAnalyzer>true</EnableTrimAnalyzer>` for zero-reflection Native AOT edge daemons (`EricksonLopez.Printing.SignalR` targets standard ASP.NET Core server hosting with `<IsAotCompatible>false</IsAotCompatible>`).
 - **Distributed Cloud-to-Edge Dispatch**: Includes native ASP.NET Core SignalR hub infrastructure (`PrinterHub`, `HubPrinterDispatcher`) allowing central SaaS servers to dispatch print jobs to branch-level printers behind corporate NAT firewalls.
 
 ---
@@ -48,9 +48,9 @@ builder
 
 ### 6. How can I test my printing code without physical hardware?
 Several verified options exist:
-1. **Official Showcase CLI**: Run the interactive Showcase project demonstrating all 11 progressive levels:
+1. **Official Showcase CLI**: Run the Showcase project demonstrating all 12 progressive levels (`Level 00`..`Level 11`):
    ```bash
-   dotnet run --project samples/EricksonLopez.Printing.Showcase --framework net10.0 -- all
+   dotnet run --project samples/EricksonLopez.Printing.Showcase -c Release -- --all
    ```
 2. **Raw TCP Socket Simulator (Netcat / Ncat)**:
    ```bash
@@ -68,4 +68,4 @@ Consult the [Best Practices Guide](best-practices.md) for the **Golden Rule of P
 ---
 
 ### 8. Can I print store logos and customer signatures?
-**Yes.** The satellite package `EricksonLopez.Printing.EscPos.Imaging` provides `.Image()` and `.RasterImage()` extension methods using pure C# `FloydSteinberg` and `Threshold` dithering algorithms. Remember to pass `safeMode: false` to `EscPosBuilder` when printing binary raster graphics.
+**Yes.** The satellite package `EricksonLopez.Printing.EscPos.Imaging` provides `.Image()` and `.RasterImage()` extension methods using pure C# `FloydSteinberg` and `Threshold` dithering algorithms. Both methods operate under the default `safeMode: true` constructor in `EscPosBuilder` (`BC-005`).

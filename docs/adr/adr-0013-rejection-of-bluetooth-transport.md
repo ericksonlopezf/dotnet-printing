@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0013: Rejection of Bluetooth Transport in Core Suite
 
-> **Navigation:** [⬅️ ADR-0012 (Rejection of Local ZPL Renderer)](adr-0012-rejection-of-local-zpl-rendering-engine.md) | [ADR Index](README.md) | [Next: ADR-0014 (Rejection of Samba / SMB) ➡️](adr-0014-rejection-of-samba-and-network-file-shares.md)
+> **Navigation:** [⬅️ ADR-0012 (Rejection of Local ZPL Renderer)](adr-0012-rejection-of-local-zpl-rendering-engine.md) | [ADR Index](readme.md) | [Next: ADR-0014 (Rejection of Samba / SMB) ➡️](adr-0014-rejection-of-samba-and-network-file-shares.md)
 
 ---
 
@@ -26,4 +26,4 @@ Including Bluetooth transport within the core library suite is **formally reject
 
 ---
 
-> **Navigation:** [⬅️ ADR-0012 (Rejection of Local ZPL Renderer)](adr-0012-rejection-of-local-zpl-rendering-engine.md) | [ADR Index](README.md) | [Next: ADR-0014 (Rejection of Samba / SMB) ➡️](adr-0014-rejection-of-samba-and-network-file-shares.md)
+> **Navigation:** [⬅️ ADR-0012 (Rejection of Local ZPL Renderer)](adr-0012-rejection-of-local-zpl-rendering-engine.md) | [ADR Index](readme.md) | [Next: ADR-0014 (Rejection of Samba / SMB) ➡️](adr-0014-rejection-of-samba-and-network-file-shares.md)

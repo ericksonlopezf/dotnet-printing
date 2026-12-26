@@ -34,7 +34,7 @@ Specifically:
 
 ### Strategic Evaluation Dimensions
 1. **Document Output Fidelity:** Can the developer generate the required physical receipts and industrial labels?
-2. **Modern .NET Alignment:** Native Microsoft DI, multi-targeting (.NET 8/9/10), structured logging, zero reflection.
+2. **Modern .NET Alignment:** Native Microsoft DI, pure `.NET 10 LTS` (`net10.0`), structured logging, zero reflection.
 3. **Native AOT & Containerization:** Trim-safe and AOT-compatible out-of-the-box (`IsAotCompatible=true`).
 4. **Production Reliability:** Explicit functional error handling via `Result<T>` instead of unhandled socket exceptions; built-in resilience decorators.
 5. **Distributed Cloud-to-Edge Dispatch:** First-class SignalR server-to-agent protocol for cloud SaaS.
@@ -67,17 +67,13 @@ Specifically:
 - ESC/POS and ZPL builders with fluent APIs.
 - Functional `Result<T>` paradigm across all hardware communication.
 
-### Phase 2: Complete Parity & Satellite Segregation (v1.2)
+### Phase 2: Complete Parity & Satellite Segregation (v1.2 — Delivered in v2.0.0)
 - High-performance, zero-allocation satellite imaging: `EricksonLopez.Printing.EscPos.Imaging` and `EricksonLopez.Printing.Zpl.Imaging`.
 - Real-time hardware status monitoring parser: `EricksonLopez.Printing.EscPos.Status`.
 - Strongly typed `ZplFont` enum with raw character escape hatches.
 - Resilience decorators (`WithRetry`) and structured logging with Event IDs.
-- Full multi-targeting across .NET 8, .NET 9, and .NET 10.
-
-### Phase 3: Cloud-to-Edge Ecosystem & Enterprise Tooling (v1.3+)
-- Enhanced SignalR agent reconnection topologies and streaming telemetry.
-- Outbox pattern integration for guaranteed print job delivery.
-- Reference edge agent container implementations for Linux ARM64 (Raspberry Pi) and Windows IoT.
+- Pure `.NET 10 LTS` (`net10.0`) runtime floor with C# 14 and Native AOT compatibility.
+- 4D multi-tenant SignalR isolation (`PrintAgentScope`, `ClaimsTenantPrintScopeValidator`, `ScopedPrintJobRequest`) with RFC 9562 UUIDv7 correlation and strict `Result<T>` contracts (`EricksonLopez.Result` 4.0.0).
 
 ---
 

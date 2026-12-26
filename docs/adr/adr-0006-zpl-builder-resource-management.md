@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0006: Resource Management in `ZplBuilder` (No `IDisposable`)
 
-> **Navigation:** [⬅️ ADR-0005 (Single-Threaded Builder)](adr-0005-builder-thread-safety-invariants.md) | [ADR Index](README.md) | [Next: ADR-0007 (Strongly Typed ZPL Fonts) ➡️](adr-0007-strongly-typed-zpl-fonts.md)
+> **Navigation:** [⬅️ ADR-0005 (Single-Threaded Builder)](adr-0005-builder-thread-safety-invariants.md) | [ADR Index](readme.md) | [Next: ADR-0007 (Strongly Typed ZPL Fonts) ➡️](adr-0007-strongly-typed-zpl-fonts.md)
 
 ---
 
@@ -31,4 +31,4 @@ Conversely, `ZplBuilder` accumulates ZPL II commands in an in-memory `StringBuil
 
 ---
 
-> **Navigation:** [⬅️ ADR-0005 (Single-Threaded Builder)](adr-0005-builder-thread-safety-invariants.md) | [ADR Index](README.md) | [Next: ADR-0007 (Strongly Typed ZPL Fonts) ➡️](adr-0007-strongly-typed-zpl-fonts.md)
+> **Navigation:** [⬅️ ADR-0005 (Single-Threaded Builder)](adr-0005-builder-thread-safety-invariants.md) | [ADR Index](readme.md) | [Next: ADR-0007 (Strongly Typed ZPL Fonts) ➡️](adr-0007-strongly-typed-zpl-fonts.md)

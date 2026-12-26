@@ -17,7 +17,7 @@ All contributors and maintainers are expected to adhere to our [Code of Conduct]
 
 Before proposing or implementing changes, review the following non-negotiable architectural invariants:
 
-1. **Native AOT First:** All core and satellite packages must compile with `<IsAotCompatible>true</IsAotCompatible>` and `<EnableTrimAnalyzer>true</EnableTrimAnalyzer>`. Zero runtime reflection in hot paths, zero unpreserved dynamic code generation.
+1. **Native AOT First:** Seven of eight packages (core, ESC/POS, ZPL, Imaging, Status, and Serial) must compile with `<IsAotCompatible>true</IsAotCompatible>` and `<EnableTrimAnalyzer>true</EnableTrimAnalyzer>` with zero runtime reflection on hot paths. `EricksonLopez.Printing.SignalR` explicitly documents `EX-AOT-PARTIAL` (`<IsAotCompatible>false</IsAotCompatible>`) due to ASP.NET Core SignalR `Hub<T>` dispatch.
 2. **Zero Native Dependencies in Core:** Core packages (`EricksonLopez.Printing`, `EscPos`, `Zpl`) must remain free from unmanaged C/C++ libraries, graphics runtimes, or OS print spoolers.
 3. **Result Pattern over Exceptions:** Hardware I/O failures, timeouts, and network disconnections must return `Result<bool>` with canonical error types (`ErrorType.Unavailable`), never throw unhandled runtime exceptions.
 4. **One Type Per File:** Each C# top-level class, struct, record, interface, enum, or delegate must reside in its own dedicated file matching the type name.
@@ -26,14 +26,14 @@ Before proposing or implementing changes, review the following non-negotiable ar
 7. **English-First:** All code symbols, namespaces, comments, XML doc, commit messages, and documentation must use consistent technical English.
 8. **Physical Idempotency:** The Golden Rule of Physical Idempotency dictates that retries must never re-send non-idempotent documents over broken sockets if partial byte transmission occurred (`RetryOnTransmissionError = false`).
 
-For detailed architectural rationale, consult our [Architecture Decision Records (ADRs)](docs/adr/README.md).
+For detailed architectural rationale, consult our [Architecture Decision Records (ADRs)](docs/adr/readme.md).
 
 ---
 
 ## Development Workflow
 
 ### 1. Prerequisites
-- [.NET 10 SDK](https://dotnet.microsoft.com/download) (builds and multi-targets .NET 8.0, 9.0, and 10.0)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) (targets `net10.0` LTS)
 - Git
 - Visual Studio 2026, JetBrains Rider, or Visual Studio Code with C# Dev Kit
 
@@ -57,7 +57,7 @@ dotnet test EricksonLopez.Printing.slnx --configuration Release
 
 ### 5. Run the Official Showcase
 ```bash
-dotnet run --project samples/EricksonLopez.Printing.Showcase --framework net10.0 -- all
+dotnet run --project samples/EricksonLopez.Printing.Showcase -c Release -- --all
 ```
 
 ### 6. Verify Code Formatting & Compliance

@@ -1,6 +1,6 @@
 # Architecture & Implementation Guide: Web-to-Edge Printing with SignalR
 
-> **Navigation:** [⬅️ ZPL II Reference](zpl-command-reference.md) | [Documentation Index](README.md) | [Next: Migration from ESCPOS_NET ➡️](migration-from-escpos-net.md)
+> **Navigation:** [⬅️ ZPL II Reference](zpl-command-reference.md) | [Documentation Index](readme.md) | [Next: Migration from ESCPOS_NET ➡️](migration-from-escpos-net.md)
 
 ---
 
@@ -35,8 +35,8 @@ With `EricksonLopez.Printing.SignalR`, a lightweight .NET background worker (com
 │                 ▼                                           │
 │            [PrinterHub]                                     │
 └──────────────────┬──────────────────────────────────────────┘
-                   │  Outbound WebSocket / SignalR Connection
-                   │  (Group: "printer:POS-01")
+                   │  Outbound WebSocket / SignalR Connection (JWT Authenticated)
+                   │  (4D Group: "tenant:t1:company:c1:branch:b1:printer:POS-01")
                    ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                 LOCAL NETWORK / EDGE AGENT                  │
@@ -63,8 +63,12 @@ using EricksonLopez.Printing.SignalR;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Register PrinterHub and IHubPrinterDispatcher
-builder.Services.AddPrintingSignalR();
+// Register PrinterHub, ClaimsTenantPrintScopeValidator, and IHubPrinterDispatcher
+builder.Services.AddPrintingSignalR(options =>
+{
+    options.MaxPayloadBytes = 1_048_576;
+    options.RequiredPermissions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "printing:agent" };
+});
 
 var app = builder.Build();
 
@@ -114,8 +118,14 @@ public class CheckoutController : ControllerBase
             .Cut()
             .Build("SaleReceipt");
 
-        // 2. Dispatch to the edge client registered for printer 'POS-01'
-        var result = await _dispatcher.DispatchAsync("POS-01", receipt);
+        // 2. Dispatch to the edge client enrolled in the 4D tenant-isolated group for 'POS-01'
+        var result = await _dispatcher.DispatchAsync(
+            request.TenantId,
+            request.CompanyId,
+            request.BranchId,
+            "POS-01",
+            receipt,
+            idempotencyKey: request.SaleId);
 
         if (result.IsFailure)
         {
@@ -179,8 +189,8 @@ connection.On<PrintJobMessage>(nameof(IPrinterHubClient.OnPrintJobReceived), asy
 
 await connection.StartAsync();
 
-// 4. Register printer group with the Hub
-await connection.InvokeAsync(nameof(PrinterHub.RegisterPrinter), printerName);
+// 4. Register printer group with the Hub (SignalR protocol requires explicit arity for optional branchId)
+await connection.InvokeAsync(nameof(PrinterHub.RegisterPrinter), printerName, (string?)null);
 Console.WriteLine($"Edge Agent connected and listening for '{printerName}'. Press Ctrl+C to terminate.");
 
 await Task.Delay(-1);
@@ -188,4 +198,4 @@ await Task.Delay(-1);
 
 ---
 
-> **Navigation:** [⬅️ ZPL II Reference](zpl-command-reference.md) | [Documentation Index](README.md) | [Next: Migration from ESCPOS_NET ➡️](migration-from-escpos-net.md)
+> **Navigation:** [⬅️ ZPL II Reference](zpl-command-reference.md) | [Documentation Index](readme.md) | [Next: Migration from ESCPOS_NET ➡️](migration-from-escpos-net.md)

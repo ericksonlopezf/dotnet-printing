@@ -1,9 +1,11 @@
 // Copyright © Erickson Lopez. MIT License.
 using System;
 using System.IO.Ports;
+using System.Text.Json;
 using System.Threading.Tasks;
 using EricksonLopez.Printing;
 using EricksonLopez.Printing.Serial;
+using EricksonLopez.Printing.Showcase.Support;
 using EricksonLopez.Printing.SignalR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -11,15 +13,15 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace EricksonLopez.Printing.Showcase.Levels;
 
-/// <summary>
-/// Demonstrates the full configuration surface, Microsoft Dependency Injection integration, keyed services, and transport options.
-/// </summary>
-public static class Level02FullConfiguration
+public sealed class Level02FullConfiguration : ILevel
 {
-    /// <summary>
-    /// Executes the full configuration showcase demonstration asynchronously.
-    /// </summary>
-    public static Task RunAsync()
+    public int LevelNumber => 2;
+
+    public string Title => "Complete Configuration, DI & Native AOT Serialization";
+
+    public Task RunAsync() => ExecuteAsync();
+
+    public static Task ExecuteAsync()
     {
         Console.WriteLine("\n================================================================================");
         Console.WriteLine("  LEVEL 02: FULL CONFIGURATION & DEPENDENCY INJECTION ARCHITECTURE");
@@ -84,10 +86,12 @@ public static class Level02FullConfiguration
             options.DataBits = 8;
             options.StopBits = StopBits.One;
             options.Handshake = Handshake.RequestToSend; // Hardware flow control
+            options.DtrEnable = true;
+            options.RtsEnable = true;
             options.WriteTimeoutMs = 3000;
             options.ReadTimeoutMs = 1500;
         });
-        Console.WriteLine("    ✔ AddSerialPrinter configured with COM1, 115200 baud, 8N1, RTS handshake");
+        Console.WriteLine("    ✔ AddSerialPrinter configured with COM1, 115200 baud, 8N1, RTS handshake, DTR/RTS enabled");
 
         // 6. Keyed Serial Port Printer
         Console.WriteLine("\n[6] Registering Keyed Serial Printer for Fiscal Register (AddKeyedSerialPrinter):");
@@ -103,8 +107,13 @@ public static class Level02FullConfiguration
 
         // 7. SignalR Web-to-Edge Printing Bridge
         Console.WriteLine("\n[7] Registering SignalR Remote Printing Bridge (AddPrintingSignalR):");
-        services.AddPrintingSignalR();
-        Console.WriteLine("    ✔ AddPrintingSignalR registered HubPrinterDispatcher and SignalR dependencies");
+        services.AddPrintingSignalR(options =>
+        {
+            options.MaxPayloadBytes = 512_000;
+            options.PermissionClaimType = "permission";
+            options.AllowCompanyWideBranchAccess = false;
+        });
+        Console.WriteLine("    ✔ AddPrintingSignalR registered HubPrinterDispatcher and SignalR dependencies with custom PrinterHubOptions");
 
         // 8. Building provider and verifying container resolution
         Console.WriteLine("\n[8] Resolving configured clients from IServiceProvider container:");
@@ -121,6 +130,23 @@ public static class Level02FullConfiguration
         Console.WriteLine($"    ✔ Keyed Bar printer resolved: {barPrinter.GetType().Name}");
         Console.WriteLine($"    ✔ Keyed Fiscal printer resolved: {fiscalPrinter.GetType().Name}");
         Console.WriteLine($"    ✔ SignalR Dispatcher resolved: {signalRDispatcher.GetType().Name}");
+
+        // 9. Native AOT Source-Generated JSON Serialization
+        Console.WriteLine("\n[9] Verifying Native AOT JsonSerializerContext serialization:");
+        var sampleOptions = new TcpPrinterClientOptions
+        {
+            Host = "192.168.1.200",
+            Port = 9100,
+            TimeoutMs = 4000,
+            NoDelay = true,
+            LingerSeconds = 0
+        };
+        var optionsJson = JsonSerializer.Serialize(sampleOptions, PrintingShowcaseJsonContext.Default.TcpPrinterClientOptions);
+        var roundTripped = JsonSerializer.Deserialize(optionsJson, PrintingShowcaseJsonContext.Default.TcpPrinterClientOptions);
+        var snapshot = new PrintTelemetrySnapshot("ConfigurationCheck", optionsJson.Length, true, DateTimeOffset.UtcNow);
+        var snapshotJson = JsonSerializer.Serialize(snapshot, PrintingShowcaseJsonContext.Default.PrintTelemetrySnapshot);
+        Console.WriteLine($"    ✔ AOT options round-trip host: {roundTripped?.Host}:{roundTripped?.Port}");
+        Console.WriteLine($"    ✔ AOT snapshot payload: {snapshotJson}");
 
         Console.WriteLine("\n✔ Level 02 completed successfully.\n");
         return Task.CompletedTask;

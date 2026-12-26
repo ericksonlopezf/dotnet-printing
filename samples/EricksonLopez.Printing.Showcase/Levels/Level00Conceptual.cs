@@ -2,24 +2,26 @@
 using System;
 using System.Threading.Tasks;
 
+using EricksonLopez.Printing.Showcase;
+
 namespace EricksonLopez.Printing.Showcase.Levels;
 
-/// <summary>
-/// Demonstrates the foundational architectural concepts, motivations, and design invariants of the EricksonLopez.Printing suite.
-/// </summary>
-public static class Level00Conceptual
+public sealed class Level00Conceptual : ILevel
 {
-    /// <summary>
-    /// Executes the conceptual foundations showcase asynchronously.
-    /// </summary>
-    public static Task RunAsync()
+    public int LevelNumber => 0;
+
+    public string Title => "Conceptual & Invariant Foundation";
+
+    public Task RunAsync() => ExecuteAsync();
+
+    public static Task ExecuteAsync()
     {
         Console.WriteLine("\n================================================================================");
         Console.WriteLine("  LEVEL 00: CONCEPTUAL FOUNDATIONS AND ARCHITECTURAL INVARIANTS");
         Console.WriteLine("================================================================================\n");
 
         Console.WriteLine("1. WHAT IS ERICKSONLOPEZ.PRINTING?");
-        Console.WriteLine("   It is a high-performance, cloud-native suite of .NET (net8.0, net9.0, net10.0) libraries");
+        Console.WriteLine("   It is a high-performance, cloud-native suite of .NET 10 LTS (net10.0) libraries");
         Console.WriteLine("   for industrial and retail hardware printing, covering Epson ESC/POS receipt printers,");
         Console.WriteLine("   Zebra ZPL II label printers, raw TCP/9100 sockets, serial RS-232, and Web-to-Edge SignalR.\n");
 

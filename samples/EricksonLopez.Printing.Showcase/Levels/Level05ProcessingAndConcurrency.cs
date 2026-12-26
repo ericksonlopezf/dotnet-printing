@@ -11,15 +11,15 @@ using EricksonLopez.Printing;
 
 namespace EricksonLopez.Printing.Showcase.Levels;
 
-/// <summary>
-/// Demonstrates high-throughput concurrency, socket pooling vs ephemeral connections, serialized access, and cooperative cancellation.
-/// </summary>
-public static class Level05ProcessingAndConcurrency
+public sealed class Level05ProcessingAndConcurrency : ILevel
 {
-    /// <summary>
-    /// Executes the processing and concurrency showcase demonstration asynchronously.
-    /// </summary>
-    public static async Task RunAsync()
+    public int LevelNumber => 5;
+
+    public string Title => "Execution Mechanics, Pooling & Concurrency";
+
+    public Task RunAsync() => ExecuteAsync();
+
+    public static async Task ExecuteAsync()
     {
         Console.WriteLine("\n================================================================================");
         Console.WriteLine("  LEVEL 05: PROCESSING & CONCURRENCY — PERSISTENT POOLING & SERIALIZATION");
@@ -102,6 +102,9 @@ public static class Level05ProcessingAndConcurrency
             Console.WriteLine($"[2] Executing {totalJobs} concurrent print jobs via Persistent PooledTcpPrinterClient:");
             await using (var pooledClient = new PooledTcpPrinterClient(options))
             {
+                await pooledClient.WarmupAsync(listenerCts.Token);
+                Console.WriteLine("    ✔ WarmupAsync pre-established persistent TCP socket connection.");
+
                 var swPooled = Stopwatch.StartNew();
 
                 var pooledTasks = new List<Task<EricksonLopez.Result.Result<bool>>>();

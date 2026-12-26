@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0002: Native AOT First Compatibility and Zero Reflection
 
-> **Navigation:** [⬅️ ADR-0001 (Package Segregation)](adr-0001-package-segregation-and-satellite-architecture.md) | [ADR Index](README.md) | [Next: ADR-0003 (Result Pattern) ➡️](adr-0003-result-pattern-over-exceptions.md)
+> **Navigation:** [⬅️ ADR-0001 (Package Segregation)](adr-0001-package-segregation-and-satellite-architecture.md) | [ADR Index](readme.md) | [Next: ADR-0003 (Result Pattern) ➡️](adr-0003-result-pattern-over-exceptions.md)
 
 ---
 
@@ -34,4 +34,4 @@ Many competing libraries rely on dynamic reflection, runtime serializers, legacy
 
 ---
 
-> **Navigation:** [⬅️ ADR-0001 (Package Segregation)](adr-0001-package-segregation-and-satellite-architecture.md) | [ADR Index](README.md) | [Next: ADR-0003 (Result Pattern) ➡️](adr-0003-result-pattern-over-exceptions.md)
+> **Navigation:** [⬅️ ADR-0001 (Package Segregation)](adr-0001-package-segregation-and-satellite-architecture.md) | [ADR Index](readme.md) | [Next: ADR-0003 (Result Pattern) ➡️](adr-0003-result-pattern-over-exceptions.md)

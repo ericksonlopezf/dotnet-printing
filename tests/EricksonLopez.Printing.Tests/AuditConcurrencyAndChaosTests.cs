@@ -11,20 +11,21 @@ using Xunit;
 
 namespace EricksonLopez.Printing.Tests;
 
-/// <summary>
-/// Concurrency, Chaos, and Idempotency verification suite for core Printing engine.
-/// Proves thread-safety invariants, cancellation enforcement, and fault recovery.
-/// </summary>
 public sealed class AuditConcurrencyAndChaosTests
 {
     [Fact]
     public async Task Concurrency_TcpPrinterClient_ConcurrentCalls_ExecuteWithoutDeadlocks()
     {
-        // Target an unopen local port to verify all concurrent callers fail gracefully
+        // Target an ephemeral closed loopback port to verify all concurrent callers fail gracefully
+        var probe = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        probe.Start();
+        var closedPort = ((System.Net.IPEndPoint)probe.LocalEndpoint).Port;
+        probe.Stop();
+
         var options = new TcpPrinterClientOptions
         {
             Host = "127.0.0.1",
-            Port = 49152, // high unused port
+            Port = closedPort,
             TimeoutMs = 150
         };
         var client = new TcpPrinterClient(options, NullLogger<TcpPrinterClient>.Instance);

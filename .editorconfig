@@ -15,6 +15,8 @@ trim_trailing_whitespace = false
 [*.{cs,csx}]
 # Code style and language rules
 file_header_template = Copyright © Erickson Lopez. MIT License.
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
 csharp_prefer_braces = true:error
 csharp_style_namespace_declarations = file_scoped:error
 csharp_style_var_for_built_in_types = false:suggestion
@@ -62,11 +64,35 @@ dotnet_diagnostic.CA1305.severity = warning
 dotnet_diagnostic.CS0618.severity = error
 dotnet_diagnostic.CS0619.severity = error
 dotnet_diagnostic.CS1591.severity = warning
-dotnet_diagnostic.CS0159.severity = error
 dotnet_diagnostic.xUnit1051.severity = warning
 
-# Test Projects Configuration
+[src/**.cs]
+dotnet_diagnostic.CS0618.severity = error
+dotnet_diagnostic.CS0619.severity = error
+dotnet_diagnostic.CS1591.severity = warning
+dotnet_diagnostic.IDE1006.severity = warning
+dotnet_diagnostic.CA1707.severity = warning
+dotnet_diagnostic.CA1852.severity = warning
+dotnet_diagnostic.CA1305.severity = warning
+
+# Test, Benchmark, and Sample Projects Configuration (ADR-038)
 [tests/**.cs]
+dotnet_diagnostic.IDE1006.severity = none
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CS1591.severity = none
 dotnet_diagnostic.CA1852.severity = none
+dotnet_diagnostic.CA1305.severity = none
+
+[benchmarks/**.cs]
+dotnet_diagnostic.IDE1006.severity = none
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CS1591.severity = none
+dotnet_diagnostic.CA1852.severity = none
+dotnet_diagnostic.CA1305.severity = none
+
+[samples/**.cs]
+dotnet_diagnostic.IDE1006.severity = none
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CS1591.severity = none
+dotnet_diagnostic.CA1852.severity = none
+dotnet_diagnostic.CA1305.severity = none

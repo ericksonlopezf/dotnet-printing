@@ -1,73 +1,107 @@
 // Copyright © Erickson Lopez. MIT License.
 using System;
+using System.Collections.Generic;
+using System.Security.Claims;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using EricksonLopez.Printing;
 using EricksonLopez.Printing.SignalR;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Options;
 
 namespace EricksonLopez.Printing.Showcase.Levels;
 
-/// <summary>
-/// Demonstrates cloud-to-edge remote printing architecture using ASP.NET Core SignalR and HubPrinterDispatcher.
-/// </summary>
-public static class Level09RemoteDispatchSignalR
+public sealed class Level09RemoteDispatchSignalR : ILevel
 {
-    /// <summary>
-    /// Executes the SignalR remote dispatch showcase demonstration asynchronously.
-    /// </summary>
-    public static async Task RunAsync()
+    public int LevelNumber => 9;
+
+    public string Title => "Official Satellite Packages (SignalR Web-to-Edge)";
+
+    public Task RunAsync() => ExecuteAsync();
+
+    public static async Task ExecuteAsync()
     {
         Console.WriteLine("\n================================================================================");
-        Console.WriteLine("  LEVEL 09: REMOTE DISPATCH — CLOUD-TO-EDGE SIGNALR ARCHITECTURE");
+        Console.WriteLine("  LEVEL 09: REMOTE DISPATCH — MULTI-TENANT CLOUD-TO-EDGE SIGNALR BRIDGE");
         Console.WriteLine("================================================================================\n");
 
-        Console.WriteLine("1. ARCHITECTURE OVERVIEW:");
-        Console.WriteLine("   • Cloud / SaaS Server: Hosts PrinterHub with [Authorize] and IHubPrinterDispatcher.");
-        Console.WriteLine("   • Edge Agent (POS / Raspberry Pi): Connects via WebSocket, enrolls in group via RegisterPrinter('FrontDesk').");
-        Console.WriteLine("   • On Dispatch: Document bytes are Base64 encoded into PrintJobMessage and broadcasted to group.");
-        Console.WriteLine("   • Edge Reception: Client receives OnPrintJobReceived, decodes bytes, and prints to physical hardware.\n");
+        // 1. Configure strict RBAC + 4D Tenant Scope Validation (PrinterHubOptions & ITenantPrintScopeValidator)
+        var hubOptions = Options.Create(new PrinterHubOptions
+        {
+            MaxPayloadBytes = 512_000,
+            RequiredPermissions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "printing:agent" }
+        });
+        ITenantPrintScopeValidator validator = new ClaimsTenantPrintScopeValidator(hubOptions);
 
-        // 2. Simulating the Edge Agent implementing IPrinterHubClient
+        var scopePreview = PrintAgentScope.Create("tenant-demo", "company-demo", "branch-main", "FrontDesk");
+        Console.WriteLine($"[1] Canonical 4D SignalR Group Key: '{scopePreview.Value.ToGroupName()}'");
+
+        // 2. Edge Agent with IdempotencyKey Deduplication
         var localPhysicalPrinter = new SimulatedEdgeHardwarePrinter();
         var edgeAgent = new EdgeStorePrinterAgent("FrontDesk", localPhysicalPrinter);
 
-        // 3. Simulating Server Dispatch via HubPrinterDispatcher
-        var mockHubContext = new MockHubContext(edgeAgent);
-        var dispatcher = new HubPrinterDispatcher(mockHubContext);
+        // 3. Group-Aware In-Memory SignalR Backplane & PrinterHub Enrollment
+        var mockHubContext = new GroupRoutingHubContext();
+        mockHubContext.RegisterConnection("edge-conn-001", edgeAgent);
 
-        // 4. Composing a print job on the server
+        using (var printerHub = new PrinterHub(validator)
+        {
+            Context = new MockHubCallerContext("edge-conn-001"),
+            Groups = mockHubContext.Groups
+        })
+        {
+            await printerHub.RegisterPrinter("FrontDesk");
+            await printerHub.RegisterPrinterAsync("Kitchen-Line-1");
+            await printerHub.UnregisterPrinter("Kitchen-Line-1");
+            await printerHub.UnregisterPrinterAsync("FrontDesk");
+            await printerHub.RegisterPrinterScoped("tenant-demo", "company-demo", "branch-main", "FrontDesk");
+            Console.WriteLine("[2] Authenticated edge agent enrolled in isolated 4D printer group.\n");
+        }
+
+        var dispatcher = new HubPrinterDispatcher(mockHubContext, TimeProvider.System, hubOptions, logger: null);
+
+        // 4. Composing and Dispatching a Scoped Print Job (plus duplicate replay verifying edge deduplication)
         var serverReceipt = new RawPrintDocument(
             bytes: Encoding.UTF8.GetBytes("ONLINE ORDER #CLOUD-771\n1x Margherita Pizza\n1x Soda 500ml\n"),
             documentName: "CloudOnlineOrder",
             idempotencyKey: "JOB-CLOUD-771",
             isIdempotent: true);
 
-        Console.WriteLine("[2] Dispatching print job from Cloud Backend via IHubPrinterDispatcher:");
-        var dispatchResult = await dispatcher.DispatchAsync("FrontDesk", serverReceipt);
+        var scopedRequest = new ScopedPrintJobRequest(
+            TenantId: "tenant-demo",
+            CompanyId: "company-demo",
+            BranchId: "branch-main",
+            PrinterId: "FrontDesk",
+            Document: serverReceipt,
+            IdempotencyKey: "JOB-CLOUD-771");
 
-        Console.WriteLine($"    Dispatch Result: IsSuccess={dispatchResult.IsSuccess}, Value={dispatchResult.Value}");
-        Console.WriteLine($"    Edge Agent Jobs Received: {edgeAgent.ReceivedCount}");
-        Console.WriteLine($"    Edge Physical Hardware Printed: {localPhysicalPrinter.PrintedJobsCount}");
+        Console.WriteLine("[3] Dispatching ScopedPrintJobRequest (and replaying duplicate IdempotencyKey):");
+        var dispatchResult = await dispatcher.DispatchAsync(scopedRequest);
+        var replayResult = await dispatcher.DispatchAsync(scopedRequest);
+
+        // Dispatch to a different tenant must NEVER reach edgeAgent in tenant-demo
+        var otherTenantResult = await dispatcher.DispatchAsync("tenant-other", "company-other", "branch-other", "FrontDesk", serverReceipt);
+
+        Console.WriteLine($"    Primary Dispatch: IsSuccess={dispatchResult.IsSuccess}, Replay: IsSuccess={replayResult.IsSuccess}, OtherTenantPublished: {otherTenantResult.IsSuccess}");
+        Console.WriteLine($"    Edge Agent Messages Received (strictly tenant-demo): {edgeAgent.ReceivedCount}");
+        Console.WriteLine($"    Physical Prints Executed After Idempotency Dedup:    {localPhysicalPrinter.PrintedJobsCount}");
         Console.WriteLine($"    Last Physical Output Decoded: '{localPhysicalPrinter.LastPrintedString?.Trim()}'\n");
 
-        // 5. Demonstrating Validation of Empty Printer Name
-        Console.WriteLine("[3] Dispatch Validation Protection:");
-        var invalidDispatch = await dispatcher.DispatchAsync("", serverReceipt);
+        // 5. Validation Protection
+        Console.WriteLine("[4] Dispatch Validation Protection:");
+        var invalidDispatch = await dispatcher.DispatchAsync("tenant-demo", "company-demo", "branch-main", "", serverReceipt);
         Console.WriteLine($"    Empty name rejected: IsFailure={invalidDispatch.IsFailure}, Code='{invalidDispatch.Error.Code}'");
-        Console.WriteLine($"    Description: {invalidDispatch.Error.Description}");
 
         Console.WriteLine("\n✔ Level 09 completed successfully.\n");
     }
 
-    /// <summary>
-    /// Represents an edge client daemon running in a retail store connected to the cloud hub.
-    /// </summary>
     private sealed class EdgeStorePrinterAgent : IPrinterHubClient
     {
         private readonly string _printerName;
         private readonly IPrinterClient _hardwareClient;
+        private readonly HashSet<string> _processedKeys = new(StringComparer.Ordinal);
         public int ReceivedCount { get; private set; }
 
         public EdgeStorePrinterAgent(string printerName, IPrinterClient hardwareClient)
@@ -79,15 +113,17 @@ public static class Level09RemoteDispatchSignalR
         public async Task OnPrintJobReceived(PrintJobMessage job)
         {
             ReceivedCount++;
-            Console.WriteLine($"    [EdgeAgent] Received PrintJobMessage: JobId='{job.JobId}', Printer='{job.PrinterName}', Doc='{job.DocumentName}'");
+            if (!string.IsNullOrWhiteSpace(job.IdempotencyKey) && !_processedKeys.Add(job.IdempotencyKey))
+            {
+                Console.WriteLine($"    [EdgeAgent:{_printerName}] Duplicate IdempotencyKey '{job.IdempotencyKey}' suppressed (0 duplicate paper).");
+                return;
+            }
 
-            // Decode Base64 payload back to raw printer commands
+            Console.WriteLine($"    [EdgeAgent:{_printerName}] Printing JobId='{job.JobId}', Doc='{job.DocumentName}'");
             var rawBytes = Convert.FromBase64String(job.PayloadBase64);
-            var localDoc = new RawPrintDocument(rawBytes, job.DocumentName, job.JobId, isIdempotent: true);
-
-            // Transmit to local physical printer
+            var localDoc = new RawPrintDocument(rawBytes, job.DocumentName, job.IdempotencyKey, isIdempotent: false);
             var printResult = await _hardwareClient.PrintAsync(localDoc);
-            Console.WriteLine($"    [EdgeAgent] Local hardware transmission: Success={printResult.IsSuccess}");
+            Console.WriteLine($"    [EdgeAgent:{_printerName}] Hardware transmission: Success={printResult.IsSuccess}");
         }
     }
 
@@ -99,58 +135,125 @@ public static class Level09RemoteDispatchSignalR
         public Task<EricksonLopez.Result.Result<bool>> PrintAsync(IPrintDocument document, CancellationToken cancellationToken = default)
         {
             PrintedJobsCount++;
-            LastPrintedString = Encoding.UTF8.GetString(document.GetBytes());
+            LastPrintedString = Encoding.UTF8.GetString(document.GetMemory().Span);
             return Task.FromResult(EricksonLopez.Result.Result<bool>.Success(true));
         }
     }
 
-    private sealed class MockHubContext : IHubContext<PrinterHub, IPrinterHubClient>
+    private sealed class GroupRoutingHubContext : IHubContext<PrinterHub, IPrinterHubClient>
     {
-        private readonly IPrinterHubClient _client;
-
+        private readonly Dictionary<string, IPrinterHubClient> _connections = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, HashSet<string>> _groups = new(StringComparer.Ordinal);
         private readonly IHubClients<IPrinterHubClient> _clients;
 
-        public MockHubContext(IPrinterHubClient client)
+        public GroupRoutingHubContext()
         {
-            _client = client;
-            _clients = new MockHubClients(client);
-            Groups = new MockGroupManager();
+            Groups = new RoutingGroupManager(_groups);
+            _clients = new RoutingHubClients(_connections, _groups);
         }
+
+        public void RegisterConnection(string connectionId, IPrinterHubClient client) => _connections[connectionId] = client;
 
         public IHubClients<IPrinterHubClient> Clients
         {
-#if NET9_0_OR_GREATER
             [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("SignalR client proxy generation requires dynamic code.")]
-#endif
             get => _clients;
         }
 
         public IGroupManager Groups { get; }
     }
 
-    private sealed class MockHubClients : IHubClients<IPrinterHubClient>
+    private sealed class RoutingGroupManager(Dictionary<string, HashSet<string>> groups) : IGroupManager
     {
-        private readonly IPrinterHubClient _client;
-
-        public MockHubClients(IPrinterHubClient client)
+        public Task AddToGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default)
         {
-            _client = client;
+            if (!groups.TryGetValue(groupName, out var members))
+            {
+                members = new HashSet<string>(StringComparer.Ordinal);
+                groups[groupName] = members;
+            }
+
+            members.Add(connectionId);
+            return Task.CompletedTask;
         }
 
-        public IPrinterHubClient All => _client;
-        public IPrinterHubClient AllExcept(System.Collections.Generic.IReadOnlyList<string> excludedConnectionIds) => _client;
-        public IPrinterHubClient Client(string connectionId) => _client;
-        public IPrinterHubClient Clients(System.Collections.Generic.IReadOnlyList<string> connectionIds) => _client;
-        public IPrinterHubClient Group(string groupName) => _client;
-        public IPrinterHubClient GroupExcept(string groupName, System.Collections.Generic.IReadOnlyList<string> excludedConnectionIds) => _client;
-        public IPrinterHubClient Groups(System.Collections.Generic.IReadOnlyList<string> groupNames) => _client;
-        public IPrinterHubClient User(string userId) => _client;
-        public IPrinterHubClient Users(System.Collections.Generic.IReadOnlyList<string> userIds) => _client;
+        public Task RemoveFromGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default)
+        {
+            if (groups.TryGetValue(groupName, out var members))
+            {
+                members.Remove(connectionId);
+            }
+
+            return Task.CompletedTask;
+        }
     }
 
-    private sealed class MockGroupManager : IGroupManager
+    private sealed class RoutingHubClients(
+        Dictionary<string, IPrinterHubClient> connections,
+        Dictionary<string, HashSet<string>> groups) : IHubClients<IPrinterHubClient>
     {
-        public Task AddToGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        public Task RemoveFromGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        private static readonly IPrinterHubClient NoOp = new FanoutPrinterHubClient([]);
+
+        public IPrinterHubClient All => new FanoutPrinterHubClient([.. connections.Values]);
+        public IPrinterHubClient AllExcept(IReadOnlyList<string> excludedConnectionIds) => NoOp;
+        public IPrinterHubClient Client(string connectionId) => connections.TryGetValue(connectionId, out var c) ? c : NoOp;
+        public IPrinterHubClient Clients(IReadOnlyList<string> connectionIds) => NoOp;
+
+        public IPrinterHubClient Group(string groupName)
+        {
+            if (!groups.TryGetValue(groupName, out var memberIds) || memberIds.Count == 0)
+            {
+                return NoOp;
+            }
+
+            var targets = new List<IPrinterHubClient>(memberIds.Count);
+            foreach (var id in memberIds)
+            {
+                if (connections.TryGetValue(id, out var client))
+                {
+                    targets.Add(client);
+                }
+            }
+
+            return new FanoutPrinterHubClient(targets);
+        }
+
+        public IPrinterHubClient GroupExcept(string groupName, IReadOnlyList<string> excludedConnectionIds) => NoOp;
+        public IPrinterHubClient Groups(IReadOnlyList<string> groupNames) => NoOp;
+        public IPrinterHubClient User(string userId) => NoOp;
+        public IPrinterHubClient Users(IReadOnlyList<string> userIds) => NoOp;
+    }
+
+    private sealed class FanoutPrinterHubClient(IReadOnlyList<IPrinterHubClient> targets) : IPrinterHubClient
+    {
+        public async Task OnPrintJobReceived(PrintJobMessage job)
+        {
+            for (var i = 0; i < targets.Count; i++)
+            {
+                await targets[i].OnPrintJobReceived(job);
+            }
+        }
+    }
+
+    private sealed class MockHubCallerContext(string connectionId) : HubCallerContext
+    {
+        private readonly IDictionary<object, object?> _items = new Dictionary<object, object?>();
+        private readonly IFeatureCollection _features = new FeatureCollection();
+
+        public override string ConnectionId { get; } = connectionId;
+        public override string? UserIdentifier => "edge-agent";
+        public override ClaimsPrincipal? User { get; } = new ClaimsPrincipal(
+            new ClaimsIdentity(
+            [
+                new Claim("tenant_id", "tenant-demo"),
+                new Claim("company_id", "company-demo"),
+                new Claim("branch_id", "branch-main"),
+                new Claim("permission", "printing:agent")
+            ],
+            authenticationType: "Bearer"));
+        public override IDictionary<object, object?> Items => _items;
+        public override IFeatureCollection Features => _features;
+        public override CancellationToken ConnectionAborted => CancellationToken.None;
+        public override void Abort() { }
     }
 }

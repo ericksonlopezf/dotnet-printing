@@ -7,15 +7,15 @@ using EricksonLopez.Result;
 
 namespace EricksonLopez.Printing.Showcase.Levels;
 
-/// <summary>
-/// Demonstrates error classification taxonomy, exponential backoff retries, and physical idempotency protection.
-/// </summary>
-public static class Level06ErrorHandlingAndClassification
+public sealed class Level06ErrorHandlingAndClassification : ILevel
 {
-    /// <summary>
-    /// Executes the error handling and resilience showcase demonstration asynchronously.
-    /// </summary>
-    public static async Task RunAsync()
+    public int LevelNumber => 6;
+
+    public string Title => "Fault Models, Error Handling & Resilience";
+
+    public Task RunAsync() => ExecuteAsync();
+
+    public static async Task ExecuteAsync()
     {
         Console.WriteLine("\n================================================================================");
         Console.WriteLine("  LEVEL 06: ERROR HANDLING, RESILIENCE & PHYSICAL IDEMPOTENCY");
@@ -23,10 +23,17 @@ public static class Level06ErrorHandlingAndClassification
 
         // 1. Error Codes Taxonomy
         Console.WriteLine("[1] Standard Printing Error Taxonomy (PrintingErrorCodes):");
-        Console.WriteLine($"    • Socket Connection Failure: '{PrintingErrorCodes.SocketError}'");
-        Console.WriteLine($"    • Mid-Stream Transmission Error: '{PrintingErrorCodes.TransmissionError}'");
-        Console.WriteLine($"    • Network/Operation Timeout: '{PrintingErrorCodes.Timeout}'");
-        Console.WriteLine($"    • Caller Cancellation: '{PrintingErrorCodes.Canceled}'\n");
+        Console.WriteLine($"    • Socket Connection Failure:    '{PrintingErrorCodes.SocketError}'");
+        Console.WriteLine($"    • Mid-Stream Transmission Error:'{PrintingErrorCodes.TransmissionError}'");
+        Console.WriteLine($"    • Network/Operation Timeout:    '{PrintingErrorCodes.Timeout}'");
+        Console.WriteLine($"    • Caller Cancellation:          '{PrintingErrorCodes.Canceled}'");
+        Console.WriteLine($"    • Invalid Client Options:       '{PrintingErrorCodes.InvalidOptions}'");
+        Console.WriteLine($"    • Serial Access Denied:         '{PrintingErrorCodes.SerialAccessDenied}'");
+        Console.WriteLine($"    • Invalid Serial Port Name:     '{PrintingErrorCodes.InvalidPortName}'");
+        Console.WriteLine($"    • Serial Invalid State:         '{PrintingErrorCodes.SerialInvalidState}'");
+        Console.WriteLine($"    • Invalid Printer Name/Scope:   '{PrintingErrorCodes.InvalidPrinterName}'");
+        Console.WriteLine($"    • SignalR Payload Too Large:    '{PrintingErrorCodes.PayloadTooLarge}'");
+        Console.WriteLine($"    • SignalR Dispatch Failure:     '{PrintingErrorCodes.DispatchError}'\n");
 
         // 2. Resilient Retries with Exponential Backoff
         Console.WriteLine("[2] Resilient Retry Decorator with Exponential Backoff (Simulating Transient Socket Drops):");
@@ -46,9 +53,10 @@ public static class Level06ErrorHandlingAndClassification
         var resilientClient = mockTransientClient.WithRetry(options =>
         {
             options.MaxRetries = 3;
-            options.InitialDelay = TimeSpan.FromMilliseconds(50);
+            options.InitialDelay = TimeSpan.FromMilliseconds(20);
             options.BackoffMultiplier = 2.0;
-            options.MaxDelay = TimeSpan.FromMilliseconds(500);
+            options.MaxDelay = TimeSpan.FromMilliseconds(200);
+            options.UseJitter = true;
         });
 
         var sampleDoc = new RawPrintDocument([0x1B, 0x40], "TransientTestDoc", isIdempotent: true);

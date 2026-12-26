@@ -1,6 +1,6 @@
 # Migration Guide from BinaryKits.Zpl to EricksonLopez.Printing.Zpl
 
-> **Navigation:** [⬅️ Migration from ESCPOS_NET](migration-from-escpos-net.md) | [Documentation Index](README.md) | [Next: ADR Catalog ➡️](adr/README.md)
+> **Navigation:** [⬅️ Migration from ESCPOS_NET](migration-from-escpos-net.md) | [Documentation Index](readme.md) | [Next: ADR Catalog ➡️](adr/readme.md)
 
 ---
 
@@ -71,4 +71,4 @@ var result = await client.PrintAsync(doc);
 
 ---
 
-> **Navigation:** [⬅️ Migration from ESCPOS_NET](migration-from-escpos-net.md) | [Documentation Index](README.md) | [Next: ADR Catalog ➡️](adr/README.md)
+> **Navigation:** [⬅️ Migration from ESCPOS_NET](migration-from-escpos-net.md) | [Documentation Index](readme.md) | [Next: ADR Catalog ➡️](adr/readme.md)

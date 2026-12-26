@@ -586,7 +586,7 @@ public sealed class EscPosImagingTests
     }
 
     [Fact]
-    public void BuildEscPosRasterCommand_ProducesValidGsV0Sequence()
+    public void BuildEscPosRasterCommand_ValidRaster_ProducesValidGsV0Sequence()
     {
         byte[] packedData = [0xF0, 0x0F];
         // 16 dots wide (2 bytes wide), 1 dot high

@@ -81,7 +81,7 @@ public sealed class ZplBuilderTests
     }
 
     [Fact]
-    public void Raw_AppendsRawZplDirectly()
+    public void Raw_SafeModeDisabled_AppendsRawZplDirectly()
     {
         var doc = new ZplBuilder()
             .Raw("^FX Custom comment ^FS")
@@ -105,7 +105,7 @@ public sealed class ZplBuilderTests
     }
 
     [Fact]
-    public void BarcodeCode39_EmitsCorrectZpl()
+    public void BarcodeCode39_ValidData_EmitsCorrectZpl()
     {
         var doc = new ZplBuilder()
             .BarcodeCode39(50, 100, "CODE39-TEST", height: 80, showText: true, orientation: ZplOrientation.Normal)
@@ -116,7 +116,7 @@ public sealed class ZplBuilderTests
     }
 
     [Fact]
-    public void BarcodeEan13_EmitsCorrectZpl()
+    public void BarcodeEan13_ValidDigits_EmitsCorrectZpl()
     {
         var doc = new ZplBuilder()
             .BarcodeEan13(50, 200, "4006381333931", height: 75, showText: false, orientation: ZplOrientation.Rotated90)
@@ -144,7 +144,7 @@ public sealed class ZplBuilderTests
     }
 
     [Fact]
-    public void NullInputs_ThrowArgumentNullException()
+    public void BuilderMethods_NullInputs_ThrowArgumentNullException()
     {
         var builder = new ZplBuilder();
 

@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0019: Segregation of Serial RS-232 Transport into Dedicated Satellite
 
-> **Navigation:** [⬅️ ADR-0018 (Connection Pooling Lifecycle)](adr-0018-connection-pooling-and-persistent-socket-lifecycle.md) | [ADR Index](README.md) | [ADR-0020 (Physical Idempotency & Retries) ➡️](adr-0020-physical-idempotency-and-non-retryable-transmission-errors.md)
+> **Navigation:** [⬅️ ADR-0018 (Connection Pooling Lifecycle)](adr-0018-connection-pooling-and-persistent-socket-lifecycle.md) | [ADR Index](readme.md) | [ADR-0020 (Physical Idempotency & Retries) ➡️](adr-0020-physical-idempotency-and-non-retryable-transmission-errors.md)
 
 ---
 
@@ -42,4 +42,4 @@ We segregate all serial port functionality into the dedicated satellite package 
 
 ---
 
-> **Navigation:** [⬅️ ADR-0018 (Connection Pooling Lifecycle)](adr-0018-connection-pooling-and-persistent-socket-lifecycle.md) | [ADR Index](README.md) | [ADR-0020 (Physical Idempotency & Retries) ➡️](adr-0020-physical-idempotency-and-non-retryable-transmission-errors.md)
+> **Navigation:** [⬅️ ADR-0018 (Connection Pooling Lifecycle)](adr-0018-connection-pooling-and-persistent-socket-lifecycle.md) | [ADR Index](readme.md) | [ADR-0020 (Physical Idempotency & Retries) ➡️](adr-0020-physical-idempotency-and-non-retryable-transmission-errors.md)

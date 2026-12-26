@@ -146,4 +146,4 @@ When deploying microservices or edge print daemons in containers:
    devices:
      - "/dev/ttyUSB0:/dev/ttyUSB0"
    ```
-3. **Native AOT & Trimming**: All core and satellite packages are verified for full trimming (`PublishTrimmed=true`) and Ahead-of-Time compilation (`PublishAot=true`), generating single-file binaries with sub-15ms startup times.
+3. **Native AOT & Trimming**: Seven of eight packages (core, ESC/POS, ZPL, Imaging, Status, and Serial) compile with `<IsAotCompatible>true</IsAotCompatible>` and `<EnableTrimAnalyzer>true</EnableTrimAnalyzer>` for ahead-of-time single-file binaries (`PublishAot=true`). `EricksonLopez.Printing.SignalR` targets standard ASP.NET Core server hosting (`<IsAotCompatible>false</IsAotCompatible>`).

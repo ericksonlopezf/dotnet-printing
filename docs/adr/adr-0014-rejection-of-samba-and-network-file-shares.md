@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0014: Rejection of Printing via Samba/SMB Network Shares
 
-> **Navigation:** [⬅️ ADR-0013 (Rejection of Bluetooth)](adr-0013-rejection-of-bluetooth-transport.md) | [ADR Index](README.md) | [Next: ADR-0015 (Rejection of ZPL Template Engine) ➡️](adr-0015-rejection-of-built-in-zpl-template-engine.md)
+> **Navigation:** [⬅️ ADR-0013 (Rejection of Bluetooth)](adr-0013-rejection-of-bluetooth-transport.md) | [ADR Index](readme.md) | [Next: ADR-0015 (Rejection of ZPL Template Engine) ➡️](adr-0015-rejection-of-built-in-zpl-template-engine.md)
 
 ---
 
@@ -26,4 +26,4 @@ Implementing print clients based on Samba or SMB network shares is **formally re
 
 ---
 
-> **Navigation:** [⬅️ ADR-0013 (Rejection of Bluetooth)](adr-0013-rejection-of-bluetooth-transport.md) | [ADR Index](README.md) | [Next: ADR-0015 (Rejection of ZPL Template Engine) ➡️](adr-0015-rejection-of-built-in-zpl-template-engine.md)
+> **Navigation:** [⬅️ ADR-0013 (Rejection of Bluetooth)](adr-0013-rejection-of-bluetooth-transport.md) | [ADR Index](readme.md) | [Next: ADR-0015 (Rejection of ZPL Template Engine) ➡️](adr-0015-rejection-of-built-in-zpl-template-engine.md)

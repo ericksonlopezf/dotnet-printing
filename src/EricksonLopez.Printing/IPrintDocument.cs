@@ -21,7 +21,7 @@ public interface IPrintDocument
     /// Gets a value indicating whether this print document contains no printable data.
     /// </summary>
     /// <remarks>
-    /// Used to prevent zero-length submissions from consuming memory or network resources.
+    /// Prevents zero-length submissions from consuming memory or network resources.
     /// </remarks>
     bool IsEmpty => false;
 

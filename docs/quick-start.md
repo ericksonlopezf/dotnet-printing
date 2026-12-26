@@ -7,7 +7,7 @@ This guide allows you to compile and transmit your first print document in under
 
 ## 1. Prerequisites
 
-- [.NET 8.0](https://dotnet.microsoft.com/download/dotnet/8.0), .NET 9.0, or .NET 10.0 SDK.
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 - A physical thermal receipt printer (ESC/POS) or industrial label printer (Zebra ZPL II) reachable over raw TCP (port 9100), an RS-232 serial COM port, or a local socket simulator.
 
 ---
@@ -152,6 +152,8 @@ In ASP.NET Core web applications, Minimal APIs, or Background Worker Services, r
 ```csharp
 using EricksonLopez.Printing;
 using EricksonLopez.Printing.EscPos;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -188,6 +190,6 @@ public record TicketRequest(string Text);
 ## 6. Recommended Next Steps
 
 - **[Installation & Configuration Guide](getting-started.md)**: Connection pooling (`PooledTcpPrinterClient`), RS-232 serial ports, and SignalR remote dispatch.
-- **[Production Cookbook](cookbook.md)**: 10 complete recipes solving kitchen orders, fiscal tax receipts, and barcode generation.
-- **[Showcase Reference Implementation](showcase-guide.md)**: Execute all 11 progressive levels verifying 100% of the public API surface.
+- **[Production Cookbook](cookbook.md)**: 12 complete recipes solving kitchen orders, fiscal tax receipts, barcode generation, and Native AOT JSON serialization.
+- **[Showcase Reference Implementation](showcase-guide.md)**: Execute all 12 progressive levels verifying 100% of the public API surface.
 - **[Architecture Guide](architecture-guide.md)**: In-depth system diagrams and memory zero-copy pipeline details.

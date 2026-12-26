@@ -1,15 +1,14 @@
 // Copyright © Erickson Lopez. MIT License.
 using System;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using AwesomeAssertions;
 using EricksonLopez.Printing.Zpl;
 using Xunit;
 
 namespace EricksonLopez.Printing.Zpl.Tests;
 
-/// <summary>
-/// Hardening, fuzzing, and compliance verification suite for the ZPL II label generator.
-/// </summary>
 public sealed class ZplAuditTests
 {
     [Fact]

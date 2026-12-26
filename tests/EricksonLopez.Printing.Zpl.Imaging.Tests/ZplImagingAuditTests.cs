@@ -9,9 +9,6 @@ using ZplConverter = EricksonLopez.Printing.Zpl.Imaging.MonochromeBitmapConverte
 
 namespace EricksonLopez.Printing.Zpl.Imaging.Tests;
 
-/// <summary>
-/// Hardening and boundary verification suite for ZPL II graphic field conversions and dithering.
-/// </summary>
 public sealed class ZplImagingAuditTests
 {
     [Fact]
@@ -296,7 +293,7 @@ public sealed class ZplImagingAuditTests
     }
 
     [Fact]
-    public void ConvertRgbToPacked1Bit_CheckedOverflowProtection()
+    public void ConvertRgbToPacked1Bit_MaxDimensions_EnforcesCheckedOverflowProtection()
     {
         var act = () => ZplConverter.ConvertRgbToPacked1Bit(8192, 8192, new byte[10], 4);
         act.Should().Throw<ArgumentException>()
@@ -305,7 +302,7 @@ public sealed class ZplImagingAuditTests
     }
 
     [Fact]
-    public void ConvertRgbToPacked1Bit_AlgorithmsExecute()
+    public void ConvertRgbToPacked1Bit_ValidAlgorithms_ExecutesWithoutError()
     {
         byte[] gray = [0, 0, 255, 255, 0, 0, 255, 255];
         var thresh = ZplConverter.ConvertRgbToPacked1Bit(8, 1, gray, 1, ZplDitherAlgorithm.Threshold);

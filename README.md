@@ -1,18 +1,20 @@
 # EricksonLopez.Printing
 
-High-performance, Native AOT-first, enterprise-grade receipt and industrial label printing ecosystem for modern .NET.
+Native AOT-first ESC/POS receipt and ZPL industrial label printing library suite for `.NET 10`.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/ericksonlopezf/dotnet-printing/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/ericksonlopezf/dotnet-printing/actions)
 [![Coverage](https://img.shields.io/codecov/c/github/ericksonlopezf/dotnet-printing?style=for-the-badge&logo=codecov&logoColor=white)](https://codecov.io/gh/ericksonlopezf/dotnet-printing)
 [![Quality Gate](https://img.shields.io/sonar/quality_gate/ericksonlopezf_dotnet-printing?server=https%3A%2F%2Fsonarcloud.io&style=for-the-badge&logo=sonarcloud&logoColor=white)](https://sonarcloud.io/summary/new_code?id=ericksonlopezf_dotnet-printing)
-[![Mutation Score](https://img.shields.io/badge/Mutation_Score-100%25-brightgreen?style=for-the-badge&logo=stryker&logoColor=white)](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/ci-cd-and-quality.md)
+[![Mutation Score](https://img.shields.io/badge/Mutation_Score-96.14%25-brightgreen?style=for-the-badge&logo=stryker&logoColor=white)](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/ci-cd-and-quality.md)
 [![NuGet](https://img.shields.io/nuget/v/EricksonLopez.Printing?style=for-the-badge&logo=nuget&logoColor=white&color=512BD4)](https://www.nuget.org/packages/EricksonLopez.Printing)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/EricksonLopez.Printing?style=for-the-badge&logo=nuget&logoColor=white&color=004880)](https://www.nuget.org/packages/EricksonLopez.Printing)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://github.com/ericksonlopezf/dotnet-printing/blob/main/LICENSE)
-[![.NET](https://img.shields.io/badge/.NET_8_%7C_9_%7C_10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com)
-[![NativeAOT](https://img.shields.io/badge/NativeAOT-Compatible-brightgreen?style=for-the-badge)](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot)
+[![.NET](https://img.shields.io/badge/.NET-10.0_LTS-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com)
+[![NativeAOT](https://img.shields.io/badge/NativeAOT-Partial_(7%2F8_Full)-blue?style=for-the-badge)](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/architecture.md)
 
-`EricksonLopez.Printing` is a modular, high-performance .NET printing ecosystem engineered for Point-of-Sale (POS) thermal receipt printers and Zebra (ZPL II) industrial label printers across `.NET 8`, `.NET 9`, and `.NET 10`. It eliminates Windows print spooler latency, unhandled socket/serial I/O runtime crashes, heavy unmanaged C++ graphics dependencies (SkiaSharp, GDI+), and complex NAT/firewall barriers in distributed architectures. Featuring zero reflection on hot execution paths, zero-copy memory pipelines via `ReadOnlyMemory<byte>`, strict Result Pattern semantics (`EricksonLopez.Result`), pure managed C# monochrome rasterization, resilient exponential backoff retry decorators, structured logging telemetry, and real-time Web-to-Edge remote printing dispatch via SignalR, it delivers unmatched reliability for enterprise Point of Sale, warehouse logistics, and edge container deployments.
+---
+
+`EricksonLopez.Printing` is a modular, high-performance .NET printing ecosystem engineered for Point-of-Sale (POS) thermal receipt printers and Zebra (ZPL II) industrial label printers on `.NET 10 LTS` (`net10.0`). It eliminates Windows print spooler latency, unhandled socket/serial I/O runtime crashes, heavy unmanaged C++ graphics dependencies (SkiaSharp, GDI+), and complex NAT/firewall barriers in distributed architectures. Featuring zero reflection on hot execution paths, zero-copy memory pipelines via `ReadOnlyMemory<byte>`, strict Result Pattern semantics (`EricksonLopez.Result`), pure managed C# monochrome rasterization, resilient exponential backoff retry decorators, structured logging telemetry, and real-time Web-to-Edge remote printing dispatch via SignalR, it delivers unmatched reliability for enterprise Point of Sale, warehouse logistics, and edge container deployments.
 
 ---
 
@@ -22,7 +24,7 @@ High-performance, Native AOT-first, enterprise-grade receipt and industrial labe
 - [Key Features](#-key-features)
 - [Ecosystem](#-ecosystem)
 - [Documentation](#-documentation)
-  - [Step-by-Step Interactive Showcase (Levels 00 to 10)](#-step-by-step-interactive-showcase-levels-00-to-10)
+  - [Step-by-Step Interactive Showcase (Levels 00 to 11)](#-step-by-step-interactive-showcase-levels-00-to-11)
   - [Domain Learning Paths](#-domain-learning-paths)
   - [Technical Reference & Architecture Guides](#-technical-reference--architecture-guides)
 - [Installation](#-installation)
@@ -63,7 +65,7 @@ High-performance, Native AOT-first, enterprise-grade receipt and industrial labe
   - [Hardware Telemetry & Print Job State Machine](#hardware-telemetry--print-job-state-machine)
 - [Best Practices & Anti-Patterns](#-best-practices--anti-patterns)
 - [Troubleshooting & Common Pitfalls](#-troubleshooting--common-pitfalls)
-- [Part of the Ecosystem](#-part-of-the-ecosystem)
+- [Part of the EricksonLopez Ecosystem](#-part-of-the-ericksonlopez-ecosystem)
 - [Contributing](#-contributing)
   - [Prerequisites](#prerequisites)
   - [Build & Test Workflow](#build--test-workflow)
@@ -86,24 +88,30 @@ Enterprise applications handling point-of-sale checkout counters, logistics dist
 ### How EricksonLopez.Printing Solves This
 
 - **Direct Hardware Bytecode Compilers:** `EscPosBuilder` and `ZplBuilder` compile fluent C# commands directly into standard printer bytecode (`ESC/POS` opcodes and `ZPL II` commands) in-memory, transmitting raw streams directly to hardware via port 9100 or RS-232 serial ports in under 10 milliseconds.
-- **Strict Result Pattern Semantics:** Hardware errors, timeouts, and network disconnections never throw unhandled exceptions. Every transport operation returns a strongly-typed `Result<bool>` from `EricksonLopez.Result`, providing predictable domain-level error codes (`Printer.SocketError`, `Printer.SerialTimeout`, `Printer.DispatchError`).
+- **Strict Result Pattern Semantics:** Hardware errors, timeouts, and network disconnections never throw unhandled exceptions. Every transport operation returns a strongly-typed `Result<bool>` from `EricksonLopez.Result`, providing predictable domain-level error codes (`Printer.SocketError`, `Printer.Timeout`, `Printer.TransmissionError`, `Printer.DispatchError`).
 - **Zero-Copy Streaming via `GetMemory()`:** `IPrintDocument.GetMemory()` yields a `ReadOnlyMemory<byte>` region enabling high-throughput streaming across socket and serial drivers. `RawPrintDocument` returns a zero-copy view over its pre-allocated byte array; implementations backed by `StringBuilder` (e.g. `ZplPrintDocument`) cache the encoded bytes after the first call.
-- **Pure Managed C# Imaging Satellites:** Decoupled packages (`EscPos.Imaging` and `Zpl.Imaging`) provide Floyd-Steinberg and threshold dithering implemented entirely in pure managed C#. They require zero external native dependencies, run seamlessly on Linux/Alpine, and are 100% trim-safe.
+- **Pure Managed C# Imaging Satellites:** Decoupled packages (`EscPos.Imaging` and `Zpl.Imaging`) provide Floyd-Steinberg and threshold dithering implemented entirely in pure managed C#. They require zero external native dependencies, run on Linux/Alpine without native binaries, and are 100% trim-safe.
 - **Built-In Transient Resilience:** The `ResilientPrinterClient` decorator applies exponential backoff with configurable ceiling delays and deterministic validation error bypass, utilizing `TimeProvider` for complete unit test isolation.
 - **Web-to-Edge Cloud Dispatch via SignalR:** `EricksonLopez.Printing.SignalR` establishes outbound persistent WebSocket connections from lightweight edge daemons to cloud hubs, enabling central cloud SaaS platforms to dispatch print jobs to branch printers without opening inbound firewall ports.
-- **100% Native AOT First:** All core bytecode compilers and hardware transport drivers are verified for Native AOT Ahead-of-Time compilation. Edge agent applications compiled with `PublishAot=true` targeting these packages boot in under 15 ms with a memory footprint of 12–18 MB RAM.
+- **Native AOT & Trimming Across Edge Packages:** Seven of eight packages (core, `EscPos`, `Zpl`, `EscPos.Imaging`, `Zpl.Imaging`, `EscPos.Status`, and `Serial`) compile with `<IsAotCompatible>true</IsAotCompatible>` and `<EnableTrimAnalyzer>true</EnableTrimAnalyzer>` for self-contained edge daemons (`PublishAot=true`). `EricksonLopez.Printing.SignalR` targets central ASP.NET Core hosts (`<IsAotCompatible>false</IsAotCompatible>`).
+
+### When to Use vs. When NOT to Use
+
+- **When to Use:** You print ESC/POS thermal receipts or Zebra ZPL II industrial labels cross-platform over raw TCP port 9100 (ephemeral or pooled), RS-232/Virtual COM serial ports, or SignalR cloud-to-edge bridges with `Result<bool>` error semantics and pure C# monochrome rasterization.
+- **When NOT to Use:** You are generating multi-page PDF business reports or desktop laser/inkjet documents via OS print spoolers.
+- **Physical Delivery Trade-Off (`ADR-0020`):** `Result<bool>.Success(true)` confirms that bytes were flushed into the OS TCP/serial transmit buffer—not that physical ink/paper completed cutting. Because mid-write `Printer.TransmissionError` / `Printer.Timeout` can occur after paper already advanced, `ResilientPrinterClient` halts retries by default when `IPrintDocument.IsIdempotent == false`.
 
 ---
 
 ## ⚡ Key Features
 
 - ⚡ **Zero-Copy Memory Pipelines:** Document byte payloads are exposed via `ReadOnlyMemory<byte>` and streamed directly into socket buffers using `ReadOnlySpan<byte>`, minimizing GC allocations on high-throughput fulfillment lines.
-- 🚀 **100% Native AOT & Trimming Verified:** Engineered with `<IsAotCompatible>true</IsAotCompatible>` and `<EnableTrimAnalyzer>true</EnableTrimAnalyzer>`. Zero runtime reflection and zero dynamic IL emission allow compiling single-file, self-contained binaries for edge gateways and micro-appliances.
+- 🚀 **Native AOT & Trimming (7/8 Full, SignalR Server Excluded):** Core, ESC/POS, ZPL, Imaging, Status, and Serial packages compile with `<IsAotCompatible>true</IsAotCompatible>` and `<EnableTrimAnalyzer>true</EnableTrimAnalyzer>`; `EricksonLopez.Printing.SignalR` declares `<IsAotCompatible>false</IsAotCompatible>` (`EX-AOT-PARTIAL`) for ASP.NET Core `Hub<T>` dispatch.
 - 🎨 **Pure Managed Monochrome Imaging:** Advanced Floyd-Steinberg error diffusion and threshold dithering converters written in 100% managed C#. No SkiaSharp, no System.Drawing, and no native C++ libraries required.
 - 🛡️ **Functional Error Handling:** Powered by `EricksonLopez.Result`. Network drops, timeouts, and invalid parameters return structured `Result<bool>` instances with explicit domain error types.
 - 📡 **Bidirectional Sensor Telemetry:** The `EscPos.Status` satellite queries real-time `DLE EOT` hardware opcodes over serial and bidirectional TCP sockets, detecting paper-out, cover-open, paper near-end, cutter jam, and cash drawer status before printing.
 - 🌐 **Distributed Web-to-Edge SignalR Bridge:** ASP.NET Core hub infrastructure and typed dispatchers (`HubPrinterDispatcher`) enable cloud SaaS architectures to route print jobs to branch-level edge worker daemons securely across corporate firewalls.
-- 📊 **Enterprise Observability & Structured Logging:** Standardized Event IDs (1001–1011 for transport clients, 2001–2003 for cloud dispatchers) integrate seamlessly with `Microsoft.Extensions.Logging` and OpenTelemetry collectors.
+- 📊 **Enterprise Observability & Structured Logging:** Standardized Event IDs (1001–1011 for transport clients, 2001–2003 for cloud dispatchers) integrate directly with `Microsoft.Extensions.Logging` and OpenTelemetry collectors.
 - 🔄 **Configurable Transient Resilience:** Fluent `.WithRetry(...)` decorator implementing exponential backoff with delay ceilings, pluggable `TimeProvider`, and automatic bypass of non-retryable validation errors.
 
 ---
@@ -127,65 +135,70 @@ The ecosystem is segregated into lightweight, focused packages allowing applicat
 
 ## 📚 Documentation
 
-> 🌐 **Official Documentation Hub:** [https://github.com/ericksonlopezf/dotnet-printing/tree/main/docs](https://github.com/ericksonlopezf/dotnet-printing/tree/main/docs)
+> 🌐 **Official Portal:** [https://ericksonlopez.dev/libraries/printing/](https://ericksonlopez.dev/libraries/printing/) • [Conceptual Docs](https://ericksonlopez.dev/docs/printing/) • [API Reference](https://ericksonlopez.dev/api-reference/printing/)  
+> 📂 **GitHub Docs Hub:** [https://github.com/ericksonlopezf/dotnet-printing/tree/main/docs](https://github.com/ericksonlopezf/dotnet-printing/tree/main/docs)
 
-### 🎓 Step-by-Step Interactive Showcase (Levels 00 to 10)
+### 🎓 Step-by-Step Interactive Showcase (Levels 00 to 11)
 
-The solution includes an official, fully runnable reference implementation in [`samples/EricksonLopez.Printing.Showcase`](https://github.com/ericksonlopezf/dotnet-printing/tree/main/samples/EricksonLopez.Printing.Showcase).
+The solution includes an official, fully runnable reference implementation in [`samples/EricksonLopez.Printing.Showcase`](https://github.com/ericksonlopezf/dotnet-printing/tree/main/samples/EricksonLopez.Printing.Showcase) (documented in [`docs/showcase-guide.md`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/showcase-guide.md)).
 
-It serves as **executable documentation** validating 100% of the public API without external mocks:
+It serves as **executable documentation** validating 100.00% of the public API surface without external hardware dependencies:
 
 ```bash
-# Run all 11 progressive levels sequentially (specify target framework):
-dotnet run --project samples/EricksonLopez.Printing.Showcase --framework net10.0 -- all
+# Run all 12 progressive levels sequentially (non-interactive CI mode):
+dotnet run --project samples/EricksonLopez.Printing.Showcase -c Release -- --all
 
 # Run interactive terminal menu:
-dotnet run --project samples/EricksonLopez.Printing.Showcase --framework net10.0
+dotnet run --project samples/EricksonLopez.Printing.Showcase -c Release
 
 # Run specific level (e.g. Level 03: Real-World Use Cases):
-dotnet run --project samples/EricksonLopez.Printing.Showcase --framework net10.0 -- 03
+dotnet run --project samples/EricksonLopez.Printing.Showcase -c Release -- 03
 ```
 
 | Level | Topic | Description & APIs Verified | Source Reference |
 |---|---|---|---|
-| [**Level 00**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/showcase-guide.md#level-00-conceptual-foundations) | **Conceptual Foundations** | Why bypass spoolers, architectural trade-offs, and comparison matrices | [`Level00Conceptual.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level00Conceptual.cs) |
-| [**Level 01**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/showcase-guide.md#level-01-quick-start) | **Quick Start & Primitives** | Basic ESC/POS receipts, ZPL labels, and `RawPrintDocument` | [`Level01QuickStart.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level01QuickStart.cs) |
-| [**Level 02**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/showcase-guide.md#level-02-full-configuration) | **Configuration & DI** | DI registrations: TCP ephemeral, TCP pooled, Keyed, Serial COM, and SignalR | [`Level02FullConfiguration.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level02FullConfiguration.cs) |
-| [**Level 03**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/showcase-guide.md#level-03-real-world-use-cases) | **Real-World Use Cases** | Kitchen orders, tax invoices with drawer kick, retail barcodes (EAN-13/Code128), and pallet tags | [`Level03RealWorldUseCases.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level03RealWorldUseCases.cs) |
-| [**Level 04**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/showcase-guide.md#level-04-advanced-integration) | **Advanced Integration** | Floyd-Steinberg and Threshold image dithering in ESC/POS and Zebra `^GF` | [`Level04AdvancedIntegration.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level04AdvancedIntegration.cs) |
-| [**Level 05**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/showcase-guide.md#level-05-concurrency--processing) | **Concurrency & Sockets** | Burst concurrency (20 jobs), ephemeral vs pooled comparison, and cancellation | [`Level05ProcessingAndConcurrency.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level05ProcessingAndConcurrency.cs) |
-| [**Level 06**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/showcase-guide.md#level-06-error-handling--resilience) | **Error Handling & Resilience** | Exponential backoff retry decorator (`.WithRetry()`), error classification, and the Golden Rule of Physical Idempotency | [`Level06ErrorHandlingAndClassification.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level06ErrorHandlingAndClassification.cs) |
-| [**Level 07**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/showcase-guide.md#level-07-scalability--throughput) | **Scalability & Throughput** | Benchmark compiling 1,000 receipts/labels in microseconds; zero-allocation streaming | [`Level07ScalabilityAndThroughput.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level07ScalabilityAndThroughput.cs) |
-| [**Level 08**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/showcase-guide.md#level-08-customization--extensibility) | **Customization & Extensibility** | Custom electronic journal audit decorator and dynamic template print document | [`Level08CustomizationAndExtensibility.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level08CustomizationAndExtensibility.cs) |
-| [**Level 09**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/showcase-guide.md#level-09-remote-dispatch-signalr) | **Remote Dispatch (SignalR)** | Cloud-to-edge dispatch with `HubPrinterDispatcher` and edge client (`IPrinterHubClient`) | [`Level09RemoteDispatchSignalR.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level09RemoteDispatchSignalR.cs) |
-| [**Level 10**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/showcase-guide.md#level-10-enterprise-architecture) | **Enterprise Architecture** | Real-time `DLE EOT` status queries, zero-alloc status parsing, and `PrintingEventIds` telemetry | [`Level10EnterpriseArchitecture.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level10EnterpriseArchitecture.cs) |
+| **Level 00** | **Conceptual Foundations** | Why bypass spoolers, architectural trade-offs, and comparison matrices | [`Level00Conceptual.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level00Conceptual.cs) |
+| **Level 01** | **Quick Start & Primitives** | Basic ESC/POS receipts, ZPL labels, and `RawPrintDocument` | [`Level01QuickStart.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level01QuickStart.cs) |
+| **Level 02** | **Configuration, DI & AOT JSON** | DI registrations (TCP, Pooled, Keyed, Serial, SignalR) and `PrintingShowcaseJsonContext` | [`Level02FullConfiguration.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level02FullConfiguration.cs) |
+| **Level 03** | **Real-World Use Cases** | Kitchen orders, tax invoices with drawer kick, retail barcodes (EAN-13/Code128), and pallet tags | [`Level03RealWorldUseCases.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level03RealWorldUseCases.cs) |
+| **Level 04** | **Advanced Integration** | Floyd-Steinberg and Threshold image dithering in ESC/POS and Zebra `^GF` | [`Level04AdvancedIntegration.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level04AdvancedIntegration.cs) |
+| **Level 05** | **Concurrency & Sockets** | Burst concurrency (20 jobs), ephemeral vs pooled comparison, and cancellation | [`Level05ProcessingAndConcurrency.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level05ProcessingAndConcurrency.cs) |
+| **Level 06** | **Error Handling & Resilience** | Exponential backoff retry decorator (`.WithRetry()`), error classification, and the Golden Rule of Physical Idempotency | [`Level06ErrorHandlingAndClassification.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level06ErrorHandlingAndClassification.cs) |
+| **Level 07** | **Scalability & Throughput** | Benchmark compiling 1,000 receipts/labels in microseconds; zero-allocation streaming | [`Level07ScalabilityAndThroughput.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level07ScalabilityAndThroughput.cs) |
+| **Level 08** | **Customization & Extensibility** | Custom electronic journal audit decorator and dynamic template print document | [`Level08CustomizationAndExtensibility.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level08CustomizationAndExtensibility.cs) |
+| **Level 09** | **Remote Dispatch (SignalR)** | Cloud-to-edge dispatch with `HubPrinterDispatcher` and edge client (`IPrinterHubClient`) | [`Level09RemoteDispatchSignalR.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level09RemoteDispatchSignalR.cs) |
+| **Level 10** | **Enterprise Architecture** | Real-time `DLE EOT` status queries, zero-alloc status parsing, and `PrintingEventIds` telemetry | [`Level10EnterpriseArchitecture.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level10EnterpriseArchitecture.cs) |
+| **Level 11** | **API Coverage Gate** | Exhaustive verification of secondary overloads, `TryWarmupAsync`, `SelectCodePage`, `CutWithFeed`, `ConvertRgbaToPacked1Bit`, `SanitizeBarcodeData`, and SignalR lifecycle hooks | [`Level11ApiCoverageGate.cs`](https://github.com/ericksonlopezf/dotnet-printing/blob/main/samples/EricksonLopez.Printing.Showcase/Levels/Level11ApiCoverageGate.cs) |
 
 ### 🗺️ Domain Learning Paths
 
 | Path / Topic | Domain Focus | Documentation & Guides |
 |---|---|---|
-| **Path A: Point of Sale (POS & Retail)** | Thermal checkout receipts, kitchens, barcodes, cash drawers | [**ESC/POS Reference**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/escpos-command-reference.md) • [**Imaging Satellites**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/escpos-command-reference.md#images-and-logos-escposimaging) • [**Status Telemetry**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/escpos-command-reference.md#real-time-telemetry-escposstatus) • [**ESCPOS_NET Migration**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/migration-from-escpos-net.md) |
-| **Path B: Industrial Logistics & Warehouse** | Zebra barcode labels, pallet tags, freight routing | [**ZPL II Reference**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/zpl-command-reference.md) • [**Graphic Fields (^GF)**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/zpl-command-reference.md#label-graphics-zplimaging) • [**Resilience Decorators**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/adr/adr-0011-transient-resilience-and-retry-decorator.md) • [**BinaryKits Migration**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/migration-from-binarykits-zpl.md) |
+| **Path A: Point of Sale (POS & Retail)** | Thermal checkout receipts, kitchens, barcodes, cash drawers | [**ESC/POS Reference**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/escpos-command-reference.md) • [**Imaging Satellites**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/escpos-command-reference.md#4-images-and-logos-escposimaging) • [**Status Telemetry**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/escpos-command-reference.md#5-hardware-telemetry-and-sensors-escposstatus) • [**ESCPOS_NET Migration**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/migration-from-escpos-net.md) |
+| **Path B: Industrial Logistics & Warehouse** | Zebra barcode labels, pallet tags, freight routing | [**ZPL II Reference**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/zpl-command-reference.md) • [**Graphic Fields (^GF)**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/zpl-command-reference.md#5-logos-and-images-in-zpl-zplimaging) • [**Resilience Decorators**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/adr/adr-0011-transient-resilience-and-retry-decorator.md) • [**BinaryKits Migration**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/migration-from-binarykits-zpl.md) |
 | **Path C: Distributed Cloud SaaS Platforms** | Multi-store cloud ERP, edge daemons, reverse WebSockets | [**SignalR Web-to-Edge Guide**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/web-to-edge-guide.md) • [**Structured Logging (ADR-0010)**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/adr/adr-0010-structured-logging-and-observability.md) • [**ADR Catalog**](https://github.com/ericksonlopezf/dotnet-printing/tree/main/docs/adr) |
 
 ### 📖 Technical Reference & Architecture Guides
 
-- [**Architecture & Invariants**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/architecture-guide.md) — Complete architectural blueprint, streaming memory layout, and 6 exhaustive Mermaid diagrams.
-- [**Architectural Decision Records (ADRs)**](https://github.com/ericksonlopezf/dotnet-printing/tree/main/docs/adr) — 21 formal architectural decisions detailing package segregation, Native AOT invariants, memory zero-copy, builder thread safety, DI lifecycles, and connection pooling.
-- [**Public API Inventory**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/api-inventory.md) — Exhaustive single source of truth detailing all 30 public types across the 8 library projects.
-- [**Complete API Reference**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/api-reference.md) — Microsoft Learn-style reference for all public methods, signatures, parameters, exceptions, and guidance.
-- [**Production Cookbook**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/cookbook.md) — 10 complete, production-ready recipes solving real-world receipt, label, and hardware challenges.
+- [**Showcase AST API Inventory**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/showcase/api-inventory.md) — Exhaustive 9-column AST inventory across all 8 `src/` assemblies and scope boundaries.
+- [**Showcase Functional Map**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/showcase/functional-map.md) — Archetype II transition contracts, 5 formal invariant axes, and runtime state diagrams.
+- [**Architecture & Invariants**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/architecture.md) — Package topology, sequence diagrams, state machines, and class diagrams.
+- [**Architectural Decision Records (ADRs)**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/adr/readme.md) — 21 formal architectural decisions detailing package segregation, Native AOT invariants, memory zero-copy, builder thread safety, DI lifecycles, and connection pooling.
+- [**Public API Summary**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/api-inventory.md) — Type-level overview across all 8 library projects.
+- [**Complete API Reference**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/api-reference.md) — Microsoft Learn-style 12-section technical reference for public APIs.
+- [**Production Cookbook**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/cookbook.md) — 12 complete, production-ready recipes solving real-world receipt, label, AOT JSON, and hardware challenges.
 - [**Quick Start Guide**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/quick-start.md) — First receipt and label in under 5 minutes.
 - [**Getting Started & Setup Guide**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/getting-started.md) — Dependency injection, connection pooling, and Docker container deployment.
 - [**Best Practices & Physical Safety**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/best-practices.md) — Physical idempotency rule, pooling selection, and safeMode payload protection.
-- [**Performance & Memory Guide**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/performance-guide.md) — Zero-allocation benchmarks (>500,000 receipts/s) and Native AOT compilation metrics.
+- [**Performance & Memory Guide**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/performance.md) — Zero-allocation benchmarks and Native AOT compilation metrics.
 - [**Troubleshooting & Diagnostic Guide**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/troubleshooting.md) — Resolving socket timeouts, paper-out states, and COM port locks.
 - [**Frequently Asked Questions (FAQ)**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/faq.md) — Answers to questions on drivers, Linux support, and testing without hardware.
-- [**CI/CD, Quality & Infrastructure**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/ci-cd-and-quality.md) — Multi-targeting GitHub Actions pipelines, 95% Stryker mutation testing quality gates, and package release verification.
+- [**CI/CD, Quality & Infrastructure**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/ci-cd-and-quality.md) — Pure `.NET 10 LTS` GitHub Actions pipelines, 95% Stryker mutation testing quality gates, and package release verification.
 - [**Support Policy & Channels**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/SUPPORT.md) — Official support channels, response timelines, and enterprise consulting.
-- [**Epson ESC/POS Command Reference**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/escpos-command-reference.md) — Complete bytecode specification mapping C# methods to hexadecimal printer opcodes for text styling, alignment, barcodes, QR codes, and drawer kick.
-- [**Zebra ZPL II Command Reference**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/zpl-command-reference.md) — Specification of ZPL commands (`^XA`, `^FO`, `^FD`, `^FS`, `^GB`, `^GC`, `^GE`, `^GD`, `^BC`, `^BQ`, `^GF`, `^XZ`), typed fonts, and raw escape hatches.
-- [**SignalR Web-to-Edge Implementation Guide**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/web-to-edge-guide.md) — Step-by-step production architecture connecting cloud ASP.NET Core servers to edge daemons across corporate firewalls.
+- [**Epson ESC/POS Command Reference**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/escpos-command-reference.md) — Complete bytecode specification mapping C# methods to hexadecimal printer opcodes.
+- [**Zebra ZPL II Command Reference**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/zpl-command-reference.md) — Specification of ZPL commands, typed fonts, and raw escape hatches.
+- [**SignalR Web-to-Edge Implementation Guide**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/web-to-edge-guide.md) — Step-by-step production architecture connecting cloud ASP.NET Core servers to edge daemons.
+- [**Migration Guide (v1.0.0 to v2.0.0)**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/migration-v2.md) — Binary, source, behavioral, and dependency breaking changes introduced in `v2.0.0`.
 - [**Migration Guide from ESCPOS_NET**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/migration-from-escpos-net.md) — Migrating legacy `try-catch` architectures to exception-free `Result<bool>` pipelines and Native AOT.
 - [**Migration Guide from BinaryKits.Zpl**](https://github.com/ericksonlopezf/dotnet-printing/blob/main/docs/migration-from-binarykits-zpl.md) — Upgrading from heap-heavy object trees to zero-allocation fluent bytecode streams.
 
@@ -355,9 +368,9 @@ using EricksonLopez.Printing.EscPos.Imaging;
 
 byte[] bmpBytes = await File.ReadAllBytesAsync("store-logo.bmp");
 
-// NOTE: Image() calls Raw() internally to write the raster command bytes.
-// Raw() requires safeMode: false; using the default constructor (safeMode: true) throws NotSupportedException.
-using var builder = new EscPosBuilder(safeMode: false);
+// Image() and RasterImage() write validated raster bytecode via internal trusted channels,
+// compatible with the default safeMode: true constructor.
+using var builder = new EscPosBuilder();
 IPrintDocument receiptWithLogo = builder
     .Initialize()
     .Align(EscPosAlignment.Center)
@@ -372,7 +385,7 @@ var client = new TcpPrinterClient(new TcpPrinterClientOptions { Host = "192.168.
 await client.PrintAsync(receiptWithLogo);
 ```
 
-> **Advanced — Pre-Packed Raster:** `EscPosImageBuilderExtensions` also exposes `RasterImage(width, height, ReadOnlySpan<byte> packedRaster, scale)` for callers that handle dithering externally. It accepts pre-packed 1-bit monochrome data and bypasses the dithering pipeline. Like `Image()`, it requires `safeMode: false`.
+> **Advanced — Pre-Packed Raster:** `EscPosImageBuilderExtensions` also exposes `RasterImage(width, height, ReadOnlySpan<byte> packedRaster, scale)` for callers that handle dithering externally. It accepts pre-packed 1-bit monochrome data and works under `safeMode: true`.
 
 ---
 
@@ -396,16 +409,16 @@ await serialPort.BaseStream.WriteAsync(EscPosStatusCommands.QueryErrorStatus);
 await serialPort.BaseStream.WriteAsync(EscPosStatusCommands.QueryPaperSensor);
 await serialPort.BaseStream.FlushAsync();
 
-// 2. Read single-byte responses for each command
-var b1 = (byte)serialPort.BaseStream.ReadByte();
-var b2 = (byte)serialPort.BaseStream.ReadByte();
-var b3 = (byte)serialPort.BaseStream.ReadByte();
-var b4 = (byte)serialPort.BaseStream.ReadByte();
+// 2. Read single-byte responses and verify Epson DLE EOT framing ((b & 0x93) == 0x12)
+var statusBytes = new byte[4];
+await serialPort.BaseStream.ReadExactlyAsync(statusBytes);
 
-// 3. Parse bytes into unified EscPosPrinterStatus domain model
-EscPosPrinterStatus status = EscPosStatusParser.Parse(b1, b2, b3, b4);
-
-if (status.IsPaperOut)
+// 3. Validate framing and decode into unified EscPosPrinterStatus domain model
+if (!EscPosStatusParser.TryParse(statusBytes, out var status) || status is null)
+{
+    Console.WriteLine("ALERT: Invalid or unframed status response from printer.");
+}
+else if (status.IsPaperOut)
 {
     Console.WriteLine("ALERT: Printer is out of paper. Please refill roll.");
 }
@@ -525,20 +538,25 @@ using EricksonLopez.Result;
 public sealed class CloudOrderDispatchService(IHubPrinterDispatcher dispatcher)
 {
     public async Task<Result<bool>> DispatchTicketToBranchAsync(
+        string tenantId,
+        string companyId,
         string branchId,
         string printerName,
         IPrintDocument ticket,
         CancellationToken ct)
     {
-        // Target group format: printer:{PRINTERNAME_UPPERCASED}
-        // PrinterHub.GetPrinterGroupName() trims and converts the name to uppercase.
-        // Edge daemons must call RegisterPrinter("ReceiptA") to join group "printer:RECEIPTA".
-        // Ensure that the printerName used here matches the name registered by the edge client.
-        var result = await dispatcher.DispatchAsync(printerName, ticket, ct);
+        // Target 4D isolated group format:
+        // tenant:{tenantId}:company:{companyId}:branch:{branchId}:printer:{PRINTERNAME}
+        var result = await dispatcher.DispatchAsync(
+            tenantId,
+            companyId,
+            branchId,
+            printerName,
+            ticket,
+            cancellationToken: ct);
         if (result.IsFailure)
         {
-            // Log structured domain failure (e.g., edge daemon offline or timeout)
-            return Error.Unavailable("CloudDispatch.Failed", $"Branch {branchId} printer {printerName} unreachable: {result.Error.Description}");
+            return Error.Unavailable("CloudDispatch.Failed", $"Branch {branchId} printer {printerName} dispatch error: {result.Error.Description}");
         }
 
         return Result<bool>.Success(true);
@@ -567,11 +585,16 @@ public sealed class FiscalPrintWorkflow(IPrinterClient printerClient, SerialPort
         await serialPort.BaseStream.WriteAsync(EscPosStatusCommands.QueryPaperSensor, ct);
         await serialPort.BaseStream.FlushAsync(ct);
 
-        var offlineByte = (byte)serialPort.BaseStream.ReadByte();
-        var sensorByte = (byte)serialPort.BaseStream.ReadByte();
+        var statusBuffer = new byte[2];
+        await serialPort.BaseStream.ReadExactlyAsync(statusBuffer, ct);
 
-        var (coverOpen, paperOutOffline, hasError) = EscPosStatusParser.ParseOfflineCauseByte(offlineByte);
-        var (paperNearEnd, paperOutSensor) = EscPosStatusParser.ParsePaperSensorByte(sensorByte);
+        if (!EscPosStatusParser.IsValidStatusByte(statusBuffer[0]) || !EscPosStatusParser.IsValidStatusByte(statusBuffer[1]))
+        {
+            return Error.Unavailable("Printer.InvalidStatusFrame", "Printer returned an unframed or disconnected status byte.");
+        }
+
+        var (coverOpen, paperOutOffline, hasError) = EscPosStatusParser.ParseOfflineCauseByte(statusBuffer[0]);
+        var (paperNearEnd, paperOutSensor) = EscPosStatusParser.ParsePaperSensorByte(statusBuffer[1]);
 
         if (paperOutOffline || paperOutSensor)
         {
@@ -764,8 +787,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Register SignalR services and typed IHubPrinterDispatcher
-builder.Services.AddPrintingSignalR();
+// Register SignalR services, 4D multi-tenant scope validator, and RBAC permission gate
+builder.Services.AddPrintingSignalR(options =>
+{
+    options.MaxPayloadBytes = 1_048_576;
+    options.RequiredPermissions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "printing:agent" };
+});
 
 var app = builder.Build();
 
@@ -813,8 +840,8 @@ To compile a self-contained Native AOT edge daemon for an industrial gateway or 
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="EricksonLopez.Printing" Version="1.0.0" />
-    <PackageReference Include="EricksonLopez.Printing.EscPos" Version="1.0.0" />
+    <PackageReference Include="EricksonLopez.Printing" />
+    <PackageReference Include="EricksonLopez.Printing.EscPos" />
   </ItemGroup>
 </Project>
 ```
@@ -956,40 +983,43 @@ The test suite undergoes automated code coverage analysis via Coverlet and mutat
 |---|:---:|:---:|:---:|
 | **Line Coverage** | $\ge 90\%$ | **95.6%** (1,594 / 1,667 lines) | ✅ Surpassed |
 | **Branch Coverage** | $\ge 80\%$ | **84.1%** (190 / 226 branches) | ✅ Surpassed |
-| **Stryker Mutation Score** | $\ge 80\%$ | **91.4%** (74 / 81 active mutants) | ✅ Surpassed |
-| **Total Automated Tests** | - | **296 Unit & Integration Tests** | ✅ Passing (.NET 8/9/10) |
+| **Stryker Mutation Score** | $\ge 95\%$ (`break: 95`) | **96.14%** (1,820 / 1,893 mutants across 8 packages) | ✅ Surpassed |
+| **Total Automated Tests** | - | **775 tests across 9 suites** | ✅ Passing (`net10.0`) |
 
 ---
 
 ## ⚡ Performance Benchmarks
 
-> **Environment:** AMD Ryzen 9 7950X, 64 GB DDR5 RAM, Windows 11 / Linux Alpine Container, .NET 10.0.10 RyuJIT AVX-512, BenchmarkDotNet v0.15.8
+> **Provenance & Environment:** Measurements captured with the formal BenchmarkDotNet harness in [`benchmarks/EricksonLopez.Printing.Benchmarks/`](https://github.com/ericksonlopezf/dotnet-printing/tree/main/benchmarks/EricksonLopez.Printing.Benchmarks) and archived locally in `BenchmarkDotNet.Artifacts/results/BenchHarness.PrintingHotPathBenchmarks-report-github.md`. BenchmarkDotNet v0.15.8 (`ShortRun`, `InProcessEmitToolchain`, `IterationCount=7`, `WarmupCount=3`), Windows 11 (`10.0.26300.10251`), AMD Ryzen 7 9800X3D 4.70GHz (8 cores, AVX-512), `.NET SDK 10.0.403`, `.NET 10.0.14`, X64 RyuJIT `x86-64-v4`.
 
 ### Builder Throughput & Memory Layout
 
-| Method | Mean | Ratio | Allocated | Alloc Ratio |
+| Method | Mean | StdDev | Gen0 | Allocated |
 |---|---:|---:|---:|---:|
-| `EscPosBuilder.BuildBasicReceipt()` | 248.5 ns | 1.00 | 512 B | 1.00 |
-| `EscPosBuilder.BuildReceiptWithBarcodeAndQr()` | 812.3 ns | 3.27 | 1,024 B | 2.00 |
-| `ZplBuilder.BuildShippingLabel()` | 645.1 ns | 2.60 | 896 B | 1.75 |
-| `ZplBuilder.BuildLabelWithShapesAndQr()` | 1,024.7 ns | 4.12 | 1,480 B | 2.89 |
+| `BM-ESC-01`: `EscPosBuilder` Standard POS Receipt | **875.31 ns** | 8.58 ns | 0.0334 | 1,712 B |
+| `BM-ESC-02`: `EscPosBuilder` 250KB Chunked UTF-8 (Zero LOH) | **30,445.89 ns** | 758.70 ns | 49.3164 | 250,890 B |
+| `BM-ZPL-01`: `ZplBuilder` Industrial Label + Sanitizer | **371.70 ns** | 3.56 ns | 0.0458 | 2,312 B |
+| `BM-STAT-01`: `EscPosStatusParser.TryParse` 4-Byte Frame | **1.27 ns** | 0.04 ns | 0.0006 | 32 B |
 
 ### Zero-Copy Socket Payload Streaming
 
-| Operation | Mean | Allocated | Garbage Collection |
-|---|---:|---:|:---:|
-| `RawPrintDocument.GetMemory()` (zero-copy array view) | 0.003 ns | **0 B** | None |
-| `TcpPrinterClient.PrintAsync` (Fast-Path Loopback) | 4.82 μs | 168 B | 0.000 GC Gen0 |
-| `ResilientPrinterClient.PrintAsync` (Success on 1st try) | 4.96 μs | 216 B | 0.000 GC Gen0 |
+| Operation | Mean | StdDev | Allocated | Garbage Collection |
+|---|---:|---:|---:|:---:|
+| `BM-DOC-01`: `RawPrintDocument.GetMemory()` Zero-Alloc | **0.77 ns** | 0.01 ns | **0 B** | None |
+| `BM-ZPL-02A`: `ZplPrintDocument.WriteToAsync` BEFORE (`StreamWriter` 4KB) | 370.93 ns | 7.53 ns | 20,784 B | 0.4144 Gen0 |
+| `BM-ZPL-02B`: `ZplPrintDocument.WriteToAsync` AFTER (Cached `ReadOnlyMemory`) | **9.46 ns** | 0.04 ns | **0 B** | None |
+| `BM-SIG-01`: `HubPrinterDispatcher.DispatchAsync` (Span Base64 + UUIDv7) | **3,874.25 ns** | 493.02 ns | 1,784 B | 0.0343 Gen0 |
 
 ### Monochrome Image Rasterization
 
-Monochrome bitmap conversion comparing pure managed C# Floyd-Steinberg dithering against unmanaged libraries:
+Measured 256x256 BMP monochrome rasterization using pure managed C# (`ArrayPool<int>` sliding-window buffers; zero SkiaSharp or GDI+ native dependencies):
 
-| Dithering Benchmark (256x256 BMP) | Mean | Native Dependencies | AOT Compatible |
-|---|---:|:---:|:---:|
-| **`EricksonLopez.Printing.EscPos.Imaging` (Pure C#)** | **142.6 μs** | **None (Pure C#)** | **Yes (100%)** |
-| Legacy SkiaSharp / GDI+ | 318.4 μs | `libSkiaSharp.so` / `gdiplus.dll` | No (Trimming warnings) |
+| Method | Mean | StdDev | Allocated | Native Dependencies | AOT Compatible |
+|---|---:|---:|---:|:---:|:---:|
+| `BM-IMG-01A`: 256x256 BMP Threshold Dither | **86,587.58 ns** | 242.25 ns | 8,216 B | **None (Pure C#)** | **Yes (Full)** |
+| `BM-IMG-01B`: 256x256 BMP Floyd-Steinberg Pooled Dither | **439,811.10 ns** | 4,843.11 ns | 8,218 B | **None (Pure C#)** | **Yes (Full)** |
+| `BM-IMG-02A`: ZPL `^GFA` Uncompressed 256x256 | **2,383.48 ns** | 41.52 ns | 98,616 B | **None (Pure C#)** | **Yes (Full)** |
+| `BM-IMG-02B`: ZPL `^GFA` ZPL-II RLE Compressed 256x256 | **10,066.36 ns** | 111.51 ns | 88,608 B | **None (Pure C#)** | **Yes (Full)** |
 
 ---
 
@@ -997,16 +1027,16 @@ Monochrome bitmap conversion comparing pure managed C# Floyd-Steinberg dithering
 
 ### Target Frameworks & Runtime Support
 
-| Package | .NET 8.0 LTS | .NET 9.0 STS | .NET 10.0 | Native AOT | Trimmable | Primary Purpose |
-|---|:---:|:---:|:---:|:---:|:---:|---|
-| `EricksonLopez.Printing` | ✅ | ✅ | ✅ | ✅ Verified | ✅ Yes | Agnostic core drivers & abstractions |
-| `EricksonLopez.Printing.EscPos` | ✅ | ✅ | ✅ | ✅ Verified | ✅ Yes | Thermal receipt bytecode compiler |
-| `EricksonLopez.Printing.Zpl` | ✅ | ✅ | ✅ | ✅ Verified | ✅ Yes | Zebra label generator |
-| `EricksonLopez.Printing.EscPos.Imaging` | ✅ | ✅ | ✅ | ✅ Verified | ✅ Yes | Pure C# receipt dithering |
-| `EricksonLopez.Printing.Zpl.Imaging` | ✅ | ✅ | ✅ | ✅ Verified | ✅ Yes | Pure C# ZPL graphic fields |
-| `EricksonLopez.Printing.EscPos.Status` | ✅ | ✅ | ✅ | ✅ Verified | ✅ Yes | Real-time DLE EOT status parsing |
-| `EricksonLopez.Printing.Serial` | ✅ | ✅ | ✅ | ✅ Verified | ✅ Yes | Dedicated RS-232 / COM port transport |
-| `EricksonLopez.Printing.SignalR` | ✅ | ✅ | ✅ | ASP.NET Core Profile | Standard | Web-to-Edge cloud dispatch bridge |
+| Package | .NET 10.0 LTS (`net10.0`) | Native AOT | Trimmable | Primary Purpose |
+|---|:---:|:---:|:---:|---|
+| `EricksonLopez.Printing` | ✅ | ✅ Verified | ✅ Yes | Agnostic core drivers & abstractions |
+| `EricksonLopez.Printing.EscPos` | ✅ | ✅ Verified | ✅ Yes | Thermal receipt bytecode compiler |
+| `EricksonLopez.Printing.Zpl` | ✅ | ✅ Verified | ✅ Yes | Zebra label generator |
+| `EricksonLopez.Printing.EscPos.Imaging` | ✅ | ✅ Verified | ✅ Yes | Pure C# receipt dithering |
+| `EricksonLopez.Printing.Zpl.Imaging` | ✅ | ✅ Verified | ✅ Yes | Pure C# ZPL graphic fields |
+| `EricksonLopez.Printing.EscPos.Status` | ✅ | ✅ Verified | ✅ Yes | Real-time DLE EOT status parsing |
+| `EricksonLopez.Printing.Serial` | ✅ | ✅ Verified | ✅ Yes | Dedicated RS-232 / COM port transport |
+| `EricksonLopez.Printing.SignalR` | ✅ | ❌ Excluded (`EX-AOT-PARTIAL`) | No (ASP.NET Core reflection) | Web-to-Edge cloud dispatch bridge |
 
 ---
 
@@ -1014,17 +1044,19 @@ Monochrome bitmap conversion comparing pure managed C# Floyd-Steinberg dithering
 
 | Domain Error Code | Error Type | Description | HTTP Status (RFC 9457) |
 |---|---|---|:---:|
-| `Printer.SocketError` | `Unavailable` | TCP socket connection failed or was refused by printer. | `503 Service Unavailable` |
-| `Printer.TransmissionError` | `Unavailable` | Network transmission interrupted during packet flush. | `502 Bad Gateway` |
-| `Printer.Timeout` | `Unavailable` | Socket connection or write deadline exceeded `TimeoutMs`. | `504 Gateway Timeout` |
+| `Printer.SocketError` | `Unavailable` | TCP socket connection failed, timed out before write, or was refused by printer. | `503 Service Unavailable` |
+| `Printer.TransmissionError` | `Unavailable` | Network or serial transmission interrupted after write began. | `502 Bad Gateway` |
+| `Printer.Timeout` | `Unavailable` | Socket or serial write deadline exceeded `TimeoutMs` / `WriteTimeoutMs`. | `504 Gateway Timeout` |
+| `Printer.Canceled` | `Unavailable` | Operation canceled cooperatively by caller `CancellationToken`. | `499 Client Closed Request` |
+| `Printer.InvalidOptions` | `Validation` | Client options (host, port, timeout, retry policy) failed validation. | `400 Bad Request` |
 | `Printer.SerialAccessDenied` | `Unavailable` | Access to specified COM port was denied (in use by another process). | `423 Locked` |
-| `Printer.SerialIoError` | `Unavailable` | Hardware I/O failure on RS-232 / USB virtual serial channel. | `502 Bad Gateway` |
-| `Printer.SerialTimeout` | `Unavailable` | Serial port write deadline expired before write completed. | `504 Gateway Timeout` |
-| `Printer.InvalidPortName` | `Validation` | Serial port parameter is empty or non-existent on the host OS. | `400 Bad Request` |
-| `Printer.InvalidName` | `Validation` | Printer target name parameter was null, empty, or whitespace. | `400 Bad Request` |
-| `Printer.DispatchError` | `Unavailable` | SignalR message dispatch failed to deliver to edge agent group. | `503 Service Unavailable` |
-| `Printer.OutOfPaper` | `Validation` | Hardware sensor detected empty roll prior to document transmission. | `422 Unprocessable Entity` |
-| `Printer.CoverOpen` | `Validation` | Hardware sensor detected printer cover open. | `422 Unprocessable Entity` |
+| `Printer.SerialInvalidState` | `Unavailable` | Serial port is already open or in an invalid operational state. | `409 Conflict` |
+| `Printer.InvalidPortName` | `Validation` | Serial port name or communication parameter is invalid. | `400 Bad Request` |
+| `Printer.InvalidName` | `Validation` | Printer target name parameter was null, empty, or contained group delimiters. | `400 Bad Request` |
+| `Printer.PayloadTooLarge` | `Validation` | Document byte length exceeds `PrinterHubOptions.MaxPayloadBytes`. | `413 Content Too Large` |
+| `Printer.DispatchError` | `Unavailable` | SignalR backplane failed while publishing to edge agent group. | `503 Service Unavailable` |
+
+> **Target Framework & Lifecycle Policy**: Pure `.NET 10` (`net10.0` Modern LTS) runtime floor with zero legacy polyfills and 100% Native AOT & trimming compliance across 7 of 8 packages (`EricksonLopez.Printing.SignalR` declares `<IsAotCompatible>false</IsAotCompatible>` under `EX-AOT-PARTIAL` for ASP.NET Core `Hub<T>` reflection).
 
 ---
 
@@ -1056,7 +1088,7 @@ flowchart TD
 ### Hardware Telemetry & Print Job State Machine
 
 ```mermaid
-stateDiagram-v8
+stateDiagram-v2
     [*] --> Idle
 
     Idle --> QueryHardwareStatus : Initiate Print Workflow
@@ -1110,7 +1142,7 @@ stateDiagram-v8
 ## ⚠️ Troubleshooting & Common Pitfalls
 
 > [!CAUTION]
-> Always ensure thermal and industrial printers are configured with the correct code page (default UTF-8) and baud rate matching your application configuration. Mismatched baud rates result in corrupted, garbled output characters.
+> Most thermal ESC/POS printers boot into a single-byte hardware code page (such as `PC437`, `PC850`, `PC858`, or `WPC1252`) rather than UTF-8. When printing non-ASCII characters (such as accented Latin letters or currency symbols), emit `.SelectCodePage(...)` (`ESC t n`) and configure `EscPosBuilder` with the matching .NET `Encoding`, or enable UTF-8 mode on supported firmware.
 
 ### 1. Socket Connection Refused / Port 9100 Hangs
 - **Symptom:** `TcpPrinterClient.PrintAsync` returns `Printer.Timeout` or `Printer.SocketError`.
@@ -1139,7 +1171,7 @@ stateDiagram-v8
 
 ---
 
-## 🌐 Part of the Ecosystem
+## 🌐 Part of the EricksonLopez Ecosystem
 
 `EricksonLopez.Printing` is part of the standardized **EricksonLopez .NET Enterprise Ecosystem**, designed for Native AOT performance, functional robustness, and Clean Architecture:
 
@@ -1147,7 +1179,7 @@ stateDiagram-v8
 - 🧱 [**EricksonLopez.SharedKernel**](https://github.com/ericksonlopezf/dotnet-shared-kernel) — Foundational domain primitives, specifications, strongly-typed IDs, and domain events.
 - 🔍 [**EricksonLopez.Specification**](https://github.com/ericksonlopezf/dotnet-specification) — Composable, AOT-first Specification Pattern for LINQ expressions and repository queries.
 - 📨 [**EricksonLopez.Mediator**](https://github.com/ericksonlopezf/dotnet-mediator) — Zero-allocation, struct-based mediator pipeline with Native AOT source generation.
-- 💾 [**EricksonLopez.Transaction**](https://github.com/ericksonlopezf/dotnet-transaction) — AOT-first database transaction coordination, outbox pattern, and unit of work abstractions.
+- 💾 [**EricksonLopez.Transaction**](https://github.com/ericksonlopezf/dotnet-transaction) — AOT-first database transaction coordination, unit of work abstractions, and execution strategies.
 - 🔐 [**EricksonLopez.Security**](https://github.com/ericksonlopezf/dotnet-security) — Modern cryptography, Argon2id, PBKDF2 hashing, and post-quantum key derivation.
 - 🏢 [**EricksonLopez.MultiTenancy**](https://github.com/ericksonlopezf/dotnet-multitenancy) — Enterprise multi-tenant isolation, tenant resolution strategies, and PostgreSQL RLS.
 - ⏱️ [**EricksonLopez.Concurrency**](https://github.com/ericksonlopezf/dotnet-concurrency) — Checked version transitions, optimistic locking, and high-performance concurrency guards.
@@ -1161,7 +1193,7 @@ Contributions are welcome! Follow these steps to set up your local development e
 
 ### Prerequisites
 
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0), and [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 - Git.
 - (Optional) [Stryker.NET](https://stryker-mutator.io/) for mutation testing: `dotnet tool install -g dotnet-stryker`.
 
@@ -1178,7 +1210,7 @@ Contributions are welcome! Follow these steps to set up your local development e
    dotnet build EricksonLopez.Printing.slnx -c Release
    ```
 
-3. **Run the automated test suite across all target frameworks:**
+3. **Run the automated test suite (`net10.0`):**
    ```bash
    dotnet test EricksonLopez.Printing.slnx -c Release
    ```
@@ -1188,7 +1220,7 @@ Contributions are welcome! Follow these steps to set up your local development e
    dotnet stryker --config-file stryker-config.json
    ```
 
-Please read our [Contributing Guidelines](https://github.com/ericksonlopezf/dotnet-printing/blob/main/CONTRIBUTING.md) and [Code of Conduct](https://github.com/ericksonlopezf/dotnet-printing/blob/main/CODE_OF_CONDUCT.md) before submitting pull requests.
+Please read our [Contributing Guidelines](https://github.com/ericksonlopezf/dotnet-printing/blob/main/CONTRIBUTING.md), [Code of Conduct](https://github.com/ericksonlopezf/dotnet-printing/blob/main/CODE_OF_CONDUCT.md), and [Security Policy](https://github.com/ericksonlopezf/dotnet-printing/blob/main/SECURITY.md) before submitting pull requests.
 
 ---
 

@@ -7,11 +7,12 @@ Security and deterministic reliability are fundamental priorities for industrial
 
 ## Supported Versions
 
-The `EricksonLopez.Printing` ecosystem follows the [.NET Support Lifecycle](https://dotnet.microsoft.com/platform/support/policy/dotnet-core) across multi-targeted runtime frameworks.
+The `EricksonLopez.Printing` ecosystem follows the [.NET Support Lifecycle](https://dotnet.microsoft.com/platform/support/policy/dotnet-core) on `.NET 10 LTS` (`net10.0`).
 
 | Version | Supported | Runtime Frameworks | Status |
 |---|---|---|---|
-| **1.0.x** | :white_check_mark: | .NET 10, .NET 9, .NET 8 | Active Support (Current Release) |
+| **2.x** | :white_check_mark: | .NET 10 LTS (`net10.0`) | Active Support (Current Release Line) |
+| **1.0.x** | :x: | .NET 10, .NET 9, .NET 8 | Superseded by 2.x Multi-Tenant Hardening |
 | **< 1.0** | :x: | N/A | Unsupported (Pre-release) |
 
 ---
@@ -42,22 +43,23 @@ If you discover a security vulnerability or potential exploit in any `EricksonLo
 
 The build and packaging pipelines implement defense-in-depth supply chain integrity measures:
 
-- **Strong Name Assembly Signing:** All released assemblies are cryptographically strong-named using `EricksonLopez.snk` to prevent binary tampering.
+- **Dual-Mode Strong Name Signing (`EricksonLopez.snk`):** Local and OSS builds use `<PublicSign>true</PublicSign>` against the checked-in public key; official CI release builds inject the private `SNK_KEY` secret (`PublicSign=false`), sign all assemblies, and shred the temporary key from the runner disk immediately after `dotnet pack`.
+- **NuGet Trusted Publishing (OIDC):** Release publishing authenticates with NuGet.org via short-lived OpenID Connect tokens (`NuGet/login`) rather than static NuGet API keys.
+- **Sigstore Build Provenance Attestation:** Official `.nupkg` and `.snupkg` artifacts receive cryptographic SLSA build provenance attestations (`actions/attest-build-provenance`), verifiable by consumers via `gh attestation verify <package>.nupkg --owner ericksonlopezf`.
 - **Central Package Management (CPM):** All NuGet dependency versions are centrally locked in `Directory.Packages.props`.
-- **SourceLink Reproducibility:** Symbols (`.snupkg`) and SourceLink metadata are generated during packaging to allow verifiable source-code stepping.
-- **Zero Vulnerability Suppression Policy:** NuGet vulnerability warnings (`NU1901`–`NU1904`) are actively monitored in CI pipelines.
-- **Deterministic CI Packaging:** Releases are built in isolated GitHub Actions runners with strict quality gates prior to publishing.
+- **SourceLink Reproducibility:** Portable symbols (`.snupkg`) and SourceLink metadata (`Microsoft.SourceLink.GitHub`) are embedded during packaging to allow verifiable source stepping.
+- **Zero Vulnerability Suppression Policy:** MSBuild `NuGetAudit` (`NuGetAuditMode=all`, `NuGetAuditLevel=low`) runs on every restore and NuGet vulnerability warnings (`NU1901`–`NU1904`) are never suppressed in `Directory.Build.props`, breaking the build under `TreatWarningsAsErrors=true`.
 
 ---
 
-## Known Security Boundaries
+## Known Security Boundaries & Production Hardening
 
 Understanding the operational boundaries of printer hardware protocols is critical for secure deployment:
 
-| Layer | Protocol | Security Boundary & Recommendation |
+| Layer | Protocol | Security Boundary & Mandatory Hardening |
 |---|---|---|
-| **Raw Socket Transport** | TCP Port 9100 | The raw socket protocol (JetDirect / AppSocket) transmits unencrypted, unauthenticated bytecode. **Never expose port 9100 to the public Internet.** Isolate physical printers within dedicated private VLANs with restrictive firewall policies. |
-| **Serial COM Transport** | RS-232 / Virtual COM | Physical serial ports are subject to OS device file permissions. Ensure edge agent services run under service accounts with least-privilege device access. |
-| **SignalR Cloud Bridge** | WebSockets / HTTPS | Cloud-to-edge dispatch via `PrinterHub` must require HTTPS/WSS and robust authentication (`[Authorize]`, JWT bearer tokens, or client certificates) to prevent unauthorized print job injection. |
-| **Image Processing DoS** | Monochrome Imaging | All bitmap converters enforce `MaxDimension = 8192` and 64-bit checked buffer arithmetic to protect edge gateways from decompression bombs and memory exhaustion attacks. |
-| **ZPL Command Injection** | ZPL II Generator | `ZplBuilder` validates control delimiters and applies automatic `^FH_` hexadecimal escaping (`^` as `_5E`, `~` as `_7E`) to prevent user input from breaking out of label fields. |
+| **Raw Socket Transport** | TCP Port 9100 | The raw socket protocol (JetDirect / AppSocket) transmits unencrypted, unauthenticated bytecode. **Never expose port 9100 to the public Internet.** Isolate physical printers within dedicated private VLANs and enforce CIDR allowlists whenever printer hosts are administrator-configurable to prevent SSRF (`CWE-918`). |
+| **Serial COM Transport** | RS-232 / Virtual COM | Physical serial ports are subject to OS device file permissions (`COMx`, `/dev/ttyUSB*`, `/dev/ttyACM*`). Run edge agent services under least-privilege service accounts. |
+| **SignalR Multi-Tenant Bridge** | WebSockets / HTTPS | `PrinterHub` enforces `[Authorize]` and Fail-Closed 4D scope validation (`tenant:{t}:company:{c}:branch:{b}:printer:{P}`). **In production multi-user environments, always configure `PrinterHubOptions.RequiredPermissions` (e.g. `"printing:agent"`)** so standard branch user tokens cannot subscribe to physical printer streams. |
+| **Image Processing DoS** | Monochrome Imaging | All bitmap converters enforce `MaxDimension = 8192`, `biSize >= 40`, `biPlanes == 1`, `biCompression == 0` (`BI_RGB`), and 64-bit `checked` buffer arithmetic to prevent decompression bombs and heap exhaustion. |
+| **ESC/POS & ZPL Injection** | Bytecode Compilers | `EscPosBuilder` defaults to `safeMode: true` and zeros pooled encoding buffers (`clearArray: true`). `ZplBuilder` validates font/orientation identifiers, blocks control chars in barcodes, and integrates `ZplSanitizer.EscapeForFieldHex` (`^FH_`) for `^`, `~`, `_`, `\`, and ASCII control characters (`0x00..0x1F`, `0x7F`); instantiate `new ZplBuilder(safeMode: true)` when composing untrusted user inputs. |

@@ -6,9 +6,6 @@ using Xunit;
 
 namespace EricksonLopez.Printing.EscPos.Tests;
 
-/// <summary>
-/// Hardening, fuzzing, and compliance verification suite for the ESC/POS engine.
-/// </summary>
 public sealed class EscPosAuditTests
 {
     [Fact]

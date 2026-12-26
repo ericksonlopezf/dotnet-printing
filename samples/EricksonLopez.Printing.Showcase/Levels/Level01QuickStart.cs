@@ -8,15 +8,15 @@ using EricksonLopez.Printing.Zpl;
 
 namespace EricksonLopez.Printing.Showcase.Levels;
 
-/// <summary>
-/// Demonstrates the minimal, standalone usage of ESC/POS and ZPL builders and raw documents without dependency injection.
-/// </summary>
-public static class Level01QuickStart
+public sealed class Level01QuickStart : ILevel
 {
-    /// <summary>
-    /// Executes the quick start showcase demonstration asynchronously.
-    /// </summary>
-    public static async Task RunAsync()
+    public int LevelNumber => 1;
+
+    public string Title => "Quick Start & Primitives";
+
+    public Task RunAsync() => ExecuteAsync();
+
+    public static async Task ExecuteAsync()
     {
         Console.WriteLine("\n================================================================================");
         Console.WriteLine("  LEVEL 01: QUICK START — FIRST COMPOSITION & COMPILATION");

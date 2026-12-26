@@ -49,11 +49,12 @@ using var builder = new EscPosBuilder(safeMode: true);
 ```
 
 - **`safeMode: true` (Default)**:
-  - Sanitizes unescaped control sequences.
-  - Strictly prohibits `.Raw()` calls that could reconfigure printer non-volatile memory (NVRAM) or switch code pages maliciously.
+  - Sanitizes unescaped control sequences in text inputs.
+  - Strictly prohibits direct user `.Raw()` calls that could reconfigure printer non-volatile memory (NVRAM) or switch code pages maliciously.
+  - **Still permits `.Image()` and `.RasterImage()`** (`BC-005`), because `EscPosImageBuilderExtensions` emits validated `GS v 0` raster sequences through an internal trusted channel.
 - **`safeMode: false`**:
-  - Required when transmitting binary raster images (`.Image()`, `.RasterImage()`) or raw firmware escape sequences.
-  - Ensure image data is authenticated and validated before disabling safe mode.
+  - Required only when transmitting custom vendor `.Raw()` firmware escape sequences.
+  - Ensure raw command bytes are authenticated and validated before disabling safe mode.
 
 ---
 

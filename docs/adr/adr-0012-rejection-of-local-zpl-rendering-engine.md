@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0012: Rejection of Local ZPL Label Rendering Engine
 
-> **Navigation:** [⬅️ ADR-0011 (Resilience Decorator)](adr-0011-transient-resilience-and-retry-decorator.md) | [ADR Index](README.md) | [Next: ADR-0013 (Rejection of Bluetooth) ➡️](adr-0013-rejection-of-bluetooth-transport.md)
+> **Navigation:** [⬅️ ADR-0011 (Resilience Decorator)](adr-0011-transient-resilience-and-retry-decorator.md) | [ADR Index](readme.md) | [Next: ADR-0013 (Rejection of Bluetooth) ➡️](adr-0013-rejection-of-bluetooth-transport.md)
 
 ---
 
@@ -32,4 +32,4 @@ For developers needing ZPL label preview during development:
 
 ---
 
-> **Navigation:** [⬅️ ADR-0011 (Resilience Decorator)](adr-0011-transient-resilience-and-retry-decorator.md) | [ADR Index](README.md) | [Next: ADR-0013 (Rejection of Bluetooth) ➡️](adr-0013-rejection-of-bluetooth-transport.md)
+> **Navigation:** [⬅️ ADR-0011 (Resilience Decorator)](adr-0011-transient-resilience-and-retry-decorator.md) | [ADR Index](readme.md) | [Next: ADR-0013 (Rejection of Bluetooth) ➡️](adr-0013-rejection-of-bluetooth-transport.md)

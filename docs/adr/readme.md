@@ -47,6 +47,7 @@ flowchart TD
         ADR18["ADR-0018: Ephemeral Socket Lifecycle"]
         ADR19["ADR-0019: Serial Satellite Segregation"]
         ADR20["ADR-0020: Physical Idempotency & Non-Retryable Errors"]
+        ADR21["ADR-0021: Persistent Pooled TCP Transport"]
     end
 
     ADR1 --> ADR8
@@ -64,6 +65,7 @@ flowchart TD
     ADR6 --> ADR7
     ADR8 --> ADR10
     ADR8 --> ADR18
+    ADR18 --> ADR21
     ADR10 --> ADR11
     ADR11 --> ADR20
     ADR7 --> ADR15
@@ -124,7 +126,7 @@ Formal negative architectural decisions designed to protect core purity, maintai
 | [ADR-0012](adr-0012-rejection-of-local-zpl-rendering-engine.md) | Rejection of Local ZPL Label Rendering Engine | **Rejected** | Anti-AOT and non-production utility. Alternative: Labelary REST API. |
 | [ADR-0013](adr-0013-rejection-of-bluetooth-transport.md) | Rejection of Bluetooth Transport in Core Suite | **Rejected** | OS-native driver coupling and fragmentation. Alternative: TCP / Serial CDC. |
 | [ADR-0014](adr-0014-rejection-of-samba-and-network-file-shares.md) | Rejection of Printing via Samba/SMB Network Shares | **Rejected** | Legacy pattern dependent on OS print queues. Alternative: Raw TCP port 9100. |
-| [ADR-0015](adr-0015-rejection-of-built-in-zpl-template-engine.md) | Rejection of Embedded ZPL Template Engine | **Rejected** | Application layer concern. Alternative: Fluid / Scriban + `.Raw()`. |
+| [ADR-0015](adr-0015-rejection-of-built-in-zpl-template-engine.md) | Rejection of Embedded ZPL Template Engine | **Rejected** | Application layer concern. Alternative: Fluid / Scriban + `ZplSanitizer.EscapeForFieldHex`. |
 | [ADR-0016](adr-0016-rejection-of-windows-gdi-system-drawing.md) | Rejection of Printing via Windows GDI or System.Drawing | **Rejected** | Violates cross-platform, driverless, and Native AOT core principles. |
 | [ADR-0017](adr-0017-rejection-of-mdns-printer-discovery.md) | Rejection of Automatic Printer Discovery (mDNS) | **Rejected** | Network provisioning concern outside bytecode driver responsibility. |
 
@@ -138,7 +140,7 @@ Governs physical socket lifetimes, hardware serial port isolation, and non-retry
 | [ADR-0018](adr-0018-connection-pooling-and-persistent-socket-lifecycle.md) | Ephemeral Connection Lifecycle over Persistent Socket Pooling | **Superseded** | Mandates connect-write-close per job for shared printers (superseded by ADR-0021 for high-volume pools). |
 | [ADR-0019](adr-0019-segregation-of-serial-rs232-transport-satellite.md) | Segregation of Serial RS-232 Transport into Dedicated Satellite | **Accepted** | Isolates `System.IO.Ports` and unmanaged OS handles into `EricksonLopez.Printing.Serial`. |
 | [ADR-0020](adr-0020-physical-idempotency-and-non-retryable-transmission-errors.md) | Physical Idempotency and Non-Retryable Transmission Errors | **Accepted** | Protects physical media; halts retries on mid-stream drops to prevent duplicate prints. |
-| [ADR-0021](adr-0021-pooled-tcp-transport-for-high-throughput.md) | Persistent Pooled TCP Transport for High-Throughput Dedicated Printers | **Accepted** | Introduces bounded channel socket pooling for dedicated high-volume print servers. |
+| [ADR-0021](adr-0021-pooled-tcp-transport-for-high-throughput.md) | Persistent Pooled TCP Transport for High-Throughput Dedicated Printers | **Accepted** | Introduces persistent single-socket TCP reuse serialized via `SemaphoreSlim(1, 1)` for dedicated high-volume print lanes. |
 
 ---
 

@@ -10,15 +10,15 @@ using EricksonLopez.Printing.Zpl.Imaging;
 
 namespace EricksonLopez.Printing.Showcase.Levels;
 
-/// <summary>
-/// Demonstrates advanced bitmap imaging, Floyd-Steinberg and threshold dithering, and custom raster conversion for ESC/POS and ZPL.
-/// </summary>
-public static class Level04AdvancedIntegration
+public sealed class Level04AdvancedIntegration : ILevel
 {
-    /// <summary>
-    /// Executes the advanced imaging and graphics showcase demonstration asynchronously.
-    /// </summary>
-    public static Task RunAsync()
+    public int LevelNumber => 4;
+
+    public string Title => "Advanced Imaging & Monochrome Rasterization";
+
+    public Task RunAsync() => ExecuteAsync();
+
+    public static Task ExecuteAsync()
     {
         Console.WriteLine("\n================================================================================");
         Console.WriteLine("  LEVEL 04: ADVANCED INTEGRATION — MONOCHROME IMAGING & RASTERIZATION");
@@ -31,8 +31,8 @@ public static class Level04AdvancedIntegration
 
         // 2. ESC/POS Bitmap Printing with Floyd-Steinberg and Threshold dithering
         Console.WriteLine("\n[2] Embedding BMP into EscPosBuilder with EscPosDitherAlgorithm.FloydSteinberg:");
-        Console.WriteLine("    (Notice: EscPosBuilder defaults to safeMode: true. For raw raster commands, safeMode: false is required)");
-        using (var escposWithImage = new EscPosBuilder(safeMode: false))
+        Console.WriteLine("    (Notice: EscPosBuilder defaults to safeMode: true, and Image()/RasterImage() route via trusted internal raster channels.)");
+        using (var escposWithImage = new EscPosBuilder(safeMode: true))
         {
             escposWithImage.Initialize()
                            .Align(EscPosAlignment.Center)
@@ -72,8 +72,19 @@ public static class Level04AdvancedIntegration
 
         var packedEscPosRaster = EricksonLopez.Printing.EscPos.Imaging.MonochromeBitmapConverter.ConvertRgbToPacked1Bit(
             rgbWidth, rgbHeight, rawRgb, bytesPerPixel: 3, EscPosDitherAlgorithm.Threshold);
+        var (bmpW, bmpH, bmpPackedEscPos) = EricksonLopez.Printing.EscPos.Imaging.MonochromeBitmapConverter.ConvertBmpToPacked1Bit(
+            bmpBytes, EscPosDitherAlgorithm.FloydSteinberg);
         var rasterCommand = EricksonLopez.Printing.EscPos.Imaging.MonochromeBitmapConverter.BuildEscPosRasterCommand(
             rgbWidth, rgbHeight, packedEscPosRaster, scale: 0);
+
+        using (var prePackedEscPosBuilder = new EscPosBuilder(safeMode: true))
+        {
+            prePackedEscPosBuilder.Initialize()
+                                  .RasterImage(bmpW, bmpH, bmpPackedEscPos, scale: 0)
+                                  .Cut();
+            var prePackedDoc = prePackedEscPosBuilder.Build("PrePackedRasterReceipt");
+            Console.WriteLine($"    ✔ ESC/POS RasterImage appended from ConvertBmpToPacked1Bit ({prePackedDoc.GetBytes().Length} bytes).");
+        }
 
         Console.WriteLine($"    ✔ Raw RGB converted to packed 1-bit raster: {packedEscPosRaster.Length} bytes.");
         Console.WriteLine($"    ✔ ESC/POS GS v 0 raster command built: {rasterCommand.Length} bytes.");
@@ -89,8 +100,12 @@ public static class Level04AdvancedIntegration
         Console.WriteLine("\n[5] Generating isolated ZPL ^GF hex commands via ZplGraphicFieldConverter:");
         var packedZplRaster = EricksonLopez.Printing.Zpl.Imaging.MonochromeBitmapConverter.ConvertRgbToPacked1Bit(
             rgbWidth, rgbHeight, rawRgb, bytesPerPixel: 3, ZplDitherAlgorithm.FloydSteinberg);
+        var (zplBmpW, zplBmpH, zplBmpPacked) = EricksonLopez.Printing.Zpl.Imaging.MonochromeBitmapConverter.ConvertBmpToPacked1Bit(
+            bmpBytes, ZplDitherAlgorithm.Threshold);
         var gfCommandString = ZplGraphicFieldConverter.BuildGraphicFieldCommand(
             x: 300, y: 70, width: rgbWidth, height: rgbHeight, packedZplRaster);
+
+        Console.WriteLine($"    ✔ ZPL ConvertBmpToPacked1Bit extracted {zplBmpW}x{zplBmpH} ({zplBmpPacked.Length} packed bytes).");
 
         Console.WriteLine($"    ✔ Generated ZPL ^GF Command snippet:");
         Console.WriteLine($"      {gfCommandString.Trim()}");

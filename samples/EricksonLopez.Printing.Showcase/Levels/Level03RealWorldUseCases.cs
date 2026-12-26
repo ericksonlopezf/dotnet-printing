@@ -8,15 +8,15 @@ using EricksonLopez.Printing.Zpl;
 
 namespace EricksonLopez.Printing.Showcase.Levels;
 
-/// <summary>
-/// Demonstrates end-to-end, concrete business printing scenarios derived directly from the public API surface.
-/// </summary>
-public static class Level03RealWorldUseCases
+public sealed class Level03RealWorldUseCases : ILevel
 {
-    /// <summary>
-    /// Executes the real-world use cases showcase demonstration asynchronously.
-    /// </summary>
-    public static Task RunAsync()
+    public int LevelNumber => 3;
+
+    public string Title => "Real-World Domain Scenarios";
+
+    public Task RunAsync() => ExecuteAsync();
+
+    public static Task ExecuteAsync()
     {
         Console.WriteLine("\n================================================================================");
         Console.WriteLine("  LEVEL 03: REAL-WORLD USE CASES — RETAIL, RESTAURANTS & LOGISTICS");
@@ -129,7 +129,8 @@ public static class Level03RealWorldUseCases
         // Scenario 3: Industrial Warehouse Logistics Pallet Label (ZPL II)
         Console.WriteLine("\n[Scenario 3] Industrial Warehouse Pallet Shipping Label (Zebra ZPL II):");
         var zplLabel = new ZplBuilder();
-        zplLabel.Box(20, 20, 760, 1160, borderThickness: 4) // Outer border
+        zplLabel.LabelDimensions(width: 800, length: 1200)   // Configure ^PW800 and ^LL1200
+                .Box(20, 20, 760, 1160, borderThickness: 4) // Outer border
                 .Box(20, 180, 760, 4, borderThickness: 4)    // Horizontal separator
                 .Box(20, 600, 760, 4, borderThickness: 4)    // Horizontal separator
                 .Box(500, 20, 4, 160, borderThickness: 4)    // Vertical separator

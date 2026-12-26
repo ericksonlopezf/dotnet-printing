@@ -2,12 +2,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>EricksonLopez.Printing.Zpl</AssemblyName>
     <RootNamespace>EricksonLopez.Printing.Zpl</RootNamespace>
     <PackageId>EricksonLopez.Printing.Zpl</PackageId>
-    <Description>Zebra Programming Language (ZPL II) industrial barcode and label generator for .NET. Supports high-resolution text, boxes, Code128 barcodes, and QR codes with 100% Native AOT compatibility.</Description>
-    <PackageTags>$(CommonPackageTags);zebra;zpl;zpl2;zpl-ii;label-printer;barcode-printer;shipping-label;barcode;qr-code;native-aot</PackageTags>
+    <Description>Zebra Programming Language (ZPL II) industrial barcode and label compiler for .NET. Supports typed fonts, geometric shapes, Code128/Code39/EAN-13 barcodes, QR codes, and ZplSanitizer injection protection with 100% Native AOT compatibility.</Description>
+    <PackageTags>$(CommonPackageTags);zebra;zpl;zpl2;zpl-ii;label-printer;barcode-printer;shipping-label;barcode;ean13;qr-code;native-aot</PackageTags>
     <IsPackable>true</IsPackable>
   </PropertyGroup>
 
@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="EricksonLopez.Printing.Zpl.Tests" />
+    <InternalsVisibleTo Include="EricksonLopez.Printing.Zpl.Imaging" />
     <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
   </ItemGroup>
 

@@ -1,12 +1,14 @@
 // Copyright © Erickson Lopez. MIT License.
 using System;
+using System.IO;
 using System.IO.Ports;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using AwesomeAssertions;
+using EricksonLopez.Printing.Serial;
 using EricksonLopez.Result;
 using Microsoft.Extensions.Logging;
-using EricksonLopez.Printing.Serial;
 using NSubstitute;
 using Xunit;
 
@@ -33,6 +35,7 @@ public sealed class SerialPrinterClientTests
     public async Task PrintAsync_EmptyDocument_ReturnsSuccessImmediately()
     {
         var logger = Substitute.For<ILogger<SerialPrinterClient>>();
+        logger.IsEnabled(Arg.Any<LogLevel>()).Returns(true);
         var client = new SerialPrinterClient(new SerialPrinterClientOptions { PortName = "COM1" }, logger);
         var doc = new RawPrintDocument(Array.Empty<byte>(), "EmptyReceipt");
 
@@ -52,6 +55,7 @@ public sealed class SerialPrinterClientTests
     public async Task PrintAsync_NonExistentPort_ReturnsUnavailableError()
     {
         var logger = Substitute.For<ILogger<SerialPrinterClient>>();
+        logger.IsEnabled(Arg.Any<LogLevel>()).Returns(true);
         var client = new SerialPrinterClient(new SerialPrinterClientOptions
         {
             PortName = "COM999",
@@ -67,7 +71,7 @@ public sealed class SerialPrinterClientTests
         var result = await client.PrintAsync(doc);
 
         result.IsFailure.Should().BeTrue();
-        result.Error.Code.Should().BeOneOf("Printer.SerialIoError", "Printer.SerialAccessDenied");
+        result.Error.Code.Should().BeOneOf(PrintingErrorCodes.TransmissionError, "Printer.SerialAccessDenied");
         result.Error.Description.Should().Contain("COM999");
 
         logger.Received(1).Log(
@@ -89,6 +93,7 @@ public sealed class SerialPrinterClientTests
     public async Task PrintAsync_InvalidPortParameters_ReturnsValidationError()
     {
         var logger = Substitute.For<ILogger<SerialPrinterClient>>();
+        logger.IsEnabled(Arg.Any<LogLevel>()).Returns(true);
         var client = new SerialPrinterClient(new SerialPrinterClientOptions
         {
             PortName = "COM1",
@@ -114,6 +119,7 @@ public sealed class SerialPrinterClientTests
     public async Task PrintAsync_WithStreamFactory_WritesAndFlushesSuccessfully()
     {
         var logger = Substitute.For<ILogger<SerialPrinterClient>>();
+        logger.IsEnabled(Arg.Any<LogLevel>()).Returns(true);
         var client = new SerialPrinterClient(new SerialPrinterClientOptions { PortName = "COM1" }, logger);
 
         FlushTrackingStream? trackingStream = null;
@@ -161,6 +167,7 @@ public sealed class SerialPrinterClientTests
     public async Task PrintAsync_WithStreamFactory_ThrowsTimeoutException_ReturnsSerialTimeout()
     {
         var logger = Substitute.For<ILogger<SerialPrinterClient>>();
+        logger.IsEnabled(Arg.Any<LogLevel>()).Returns(true);
         var client = new SerialPrinterClient(new SerialPrinterClientOptions { PortName = "COM2" }, logger);
         client.StreamFactory = _ => throw new TimeoutException("Write timed out");
 
@@ -168,7 +175,7 @@ public sealed class SerialPrinterClientTests
         var result = await client.PrintAsync(doc);
 
         result.IsFailure.Should().BeTrue();
-        result.Error.Code.Should().Be("Printer.SerialTimeout");
+        result.Error.Code.Should().Be(PrintingErrorCodes.Timeout);
         result.Error.Description.Should().Contain("COM2");
         logger.Received(1).Log(
             LogLevel.Warning,
@@ -182,6 +189,7 @@ public sealed class SerialPrinterClientTests
     public async Task PrintAsync_WithStreamFactory_ThrowsInvalidOperationException_ReturnsSerialInvalidState()
     {
         var logger = Substitute.For<ILogger<SerialPrinterClient>>();
+        logger.IsEnabled(Arg.Any<LogLevel>()).Returns(true);
         var client = new SerialPrinterClient(new SerialPrinterClientOptions { PortName = "COM3" }, logger);
         client.StreamFactory = _ => throw new InvalidOperationException("Port already open");
 
@@ -203,6 +211,7 @@ public sealed class SerialPrinterClientTests
     public async Task PrintAsync_WithStreamFactory_ThrowsUnauthorizedAccessException_ReturnsSerialAccessDenied()
     {
         var logger = Substitute.For<ILogger<SerialPrinterClient>>();
+        logger.IsEnabled(Arg.Any<LogLevel>()).Returns(true);
         var client = new SerialPrinterClient(new SerialPrinterClientOptions { PortName = "COM4" }, logger);
         client.StreamFactory = _ => throw new UnauthorizedAccessException("Access denied to port");
 
@@ -225,6 +234,7 @@ public sealed class SerialPrinterClientTests
     public async Task PrintAsync_WithStreamFactory_ThrowsIOException_ReturnsSerialIoError()
     {
         var logger = Substitute.For<ILogger<SerialPrinterClient>>();
+        logger.IsEnabled(Arg.Any<LogLevel>()).Returns(true);
         var client = new SerialPrinterClient(new SerialPrinterClientOptions { PortName = "COM5" }, logger);
         client.StreamFactory = _ => throw new IOException("I/O failure");
 
@@ -232,7 +242,7 @@ public sealed class SerialPrinterClientTests
         var result = await client.PrintAsync(doc);
 
         result.IsFailure.Should().BeTrue();
-        result.Error.Code.Should().Be("Printer.SerialIoError");
+        result.Error.Code.Should().Be(PrintingErrorCodes.TransmissionError);
         result.Error.Description.Should().Contain("COM5");
     }
 

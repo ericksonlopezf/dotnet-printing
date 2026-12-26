@@ -49,8 +49,8 @@ flowchart TD
         RAW_DOC["RawPrintDocument\n(In-Memory byte[])"]
         ZPL_DOC["ZplPrintDocument\n(Optimized UTF-8 Stream)"]
 
-        EP_BUILDER -->|Build()| RAW_DOC
-        ZP_BUILDER -->|Build()| ZPL_DOC
+        EP_BUILDER -->|"Build()"| RAW_DOC
+        ZP_BUILDER -->|"Build()"| ZPL_DOC
         RAW_DOC -.->|implements| DOC
         ZPL_DOC -.->|implements| DOC
     end
@@ -79,7 +79,7 @@ flowchart TD
 
         DOC --> DISP
         DISP --> HUB
-        HUB -->|WebSocket / PrintJobMessage| EDGE_AGENT
+        HUB -->|"WebSocket / PrintJobMessage"| EDGE_AGENT
         EDGE_AGENT -->|Local PrintAsync| TransportLayer
     end
 
@@ -157,7 +157,7 @@ sequenceDiagram
             Resilient-->>App: Result.Failure(Error)
         else Transmission Error mid-stream AND !document.IsIdempotent
             Inner-->>Resilient: Error.Unavailable(Printer.TransmissionError)
-            Note over Resilient: INVARIANT: If !IsIdempotent and failed mid-stream,<br/>ABORT to prevent duplicate physical tickets.
+            Note over Resilient: "INVARIANT: If !IsIdempotent and failed mid-stream, ABORT to prevent duplicate physical tickets."
             Resilient-->>App: Result.Failure(Error)
         else Transient Connection Error (SocketError / Timeout)
             Inner-->>Resilient: Error.Unavailable(Printer.SocketError)
@@ -180,14 +180,15 @@ sequenceDiagram
     participant EdgeAgent as Local Store Daemon (IPrinterHubClient)
     participant LocalPrinter as Physical Thermal Printer
 
-    EdgeAgent->>Hub: ConnectAsync("/hubs/printer")
-    EdgeAgent->>Hub: RegisterPrinter("Kitchen-01")
-    Hub->>Hub: Groups.AddToGroupAsync(ConnId, "printer:KITCHEN-01")
+    EdgeAgent->>Hub: ConnectAsync("/hubs/printer") [JWT Bearer]
+    EdgeAgent->>Hub: RegisterPrinter("Kitchen-01", null)
+    Hub->>Hub: ResolveCallerScope(Context.User, "Kitchen-01", null)
+    Hub->>Hub: Groups.AddToGroupAsync(ConnId, "tenant:t1:company:c1:branch:b1:printer:KITCHEN-01")
 
-    Backend->>Dispatcher: DispatchAsync("Kitchen-01", document)
-    Dispatcher->>Dispatcher: payloadBase64 = Convert.ToBase64String(document.GetBytes())
-    Dispatcher->>Dispatcher: job = new PrintJobMessage(IdemKey, "Kitchen-01", DocName, payloadBase64, Now)
-    Dispatcher->>Hub: Clients.Group("printer:KITCHEN-01").OnPrintJobReceived(job)
+    Backend->>Dispatcher: DispatchAsync("t1", "c1", "b1", "Kitchen-01", document)
+    Dispatcher->>Dispatcher: payloadBase64 = Convert.ToBase64String(document.GetMemory().Span)
+    Dispatcher->>Dispatcher: job = new PrintJobMessage(JobId, "t1", "c1", "b1", "KITCHEN-01", DocName, payloadBase64, Now, IdemKey)
+    Dispatcher->>Hub: Clients.Group("tenant:t1:company:c1:branch:b1:printer:KITCHEN-01").OnPrintJobReceived(job)
     Hub->>EdgeAgent: OnPrintJobReceived(job) [WebSocket Frame]
     EdgeAgent->>EdgeAgent: Convert.FromBase64String(job.PayloadBase64)
     EdgeAgent->>LocalPrinter: PrintAsync(localRawDoc)
@@ -244,7 +245,7 @@ flowchart LR
     DIFF --> PACK
     
     PACK --> PROTOCOL{"Target Protocol"}
-    PROTOCOL -->|ESC/POS| ESCPOS_CMD["GS v 0 Command\n(Raster Bit Image)"]
+    PROTOCOL -->|"ESC/POS"| ESCPOS_CMD["GS v 0 Command\n(Raster Bit Image)"]
     PROTOCOL -->|ZPL II| ZPL_CMD["^GF Command\n(Hexadecimal Graphic Field)"]
 ```
 

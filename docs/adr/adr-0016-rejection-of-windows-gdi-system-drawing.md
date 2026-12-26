@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0016: Rejection of Printing via Windows GDI or System.Drawing
 
-> **Navigation:** [⬅️ ADR-0015 (Rejection of ZPL Template Engine)](adr-0015-rejection-of-built-in-zpl-template-engine.md) | [ADR Index](README.md) | [Next: ADR-0017 (Rejection of mDNS Discovery) ➡️](adr-0017-rejection-of-mdns-printer-discovery.md)
+> **Navigation:** [⬅️ ADR-0015 (Rejection of ZPL Template Engine)](adr-0015-rejection-of-built-in-zpl-template-engine.md) | [ADR Index](readme.md) | [Next: ADR-0017 (Rejection of mDNS Discovery) ➡️](adr-0017-rejection-of-mdns-printer-discovery.md)
 
 ---
 
@@ -26,4 +26,4 @@ Integration with Windows GDI and `System.Drawing.Printing` is **categorically re
 
 ---
 
-> **Navigation:** [⬅️ ADR-0015 (Rejection of ZPL Template Engine)](adr-0015-rejection-of-built-in-zpl-template-engine.md) | [ADR Index](README.md) | [Next: ADR-0017 (Rejection of mDNS Discovery) ➡️](adr-0017-rejection-of-mdns-printer-discovery.md)
+> **Navigation:** [⬅️ ADR-0015 (Rejection of ZPL Template Engine)](adr-0015-rejection-of-built-in-zpl-template-engine.md) | [ADR Index](readme.md) | [Next: ADR-0017 (Rejection of mDNS Discovery) ➡️](adr-0017-rejection-of-mdns-printer-discovery.md)

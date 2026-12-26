@@ -2,7 +2,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>EricksonLopez.Printing.Serial</AssemblyName>
     <RootNamespace>EricksonLopez.Printing.Serial</RootNamespace>
     <PackageId>EricksonLopez.Printing.Serial</PackageId>
@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="EricksonLopez.Printing.Serial.Tests" />
+    <InternalsVisibleTo Include="EricksonLopez.Printing.E2ETests" />
     <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
   </ItemGroup>
 

@@ -1,6 +1,6 @@
 # ESC/POS Command Reference — EricksonLopez.Printing.EscPos
 
-> **Navigation:** [Documentation Index](README.md) | [Next: ZPL II Reference ➡️](zpl-command-reference.md)
+> **Navigation:** [Documentation Index](readme.md) | [Next: ZPL II Reference ➡️](zpl-command-reference.md)
 
 ---
 
@@ -129,4 +129,4 @@ if (paperOut)
 
 ---
 
-> **Navigation:** [Documentation Index](README.md) | [Next: ZPL II Reference ➡️](zpl-command-reference.md)
+> **Navigation:** [Documentation Index](readme.md) | [Next: ZPL II Reference ➡️](zpl-command-reference.md)

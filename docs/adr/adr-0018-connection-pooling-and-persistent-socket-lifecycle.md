@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0018: Ephemeral Connection Lifecycle over Persistent Socket Pooling
 
-> **Navigation:** [⬅️ ADR-0017 (Rejection of mDNS Discovery)](adr-0017-rejection-of-mdns-printer-discovery.md) | [ADR Index](README.md) | [ADR-0019 (Serial Transport Segregation) ➡️](adr-0019-segregation-of-serial-rs232-transport-satellite.md)
+> **Navigation:** [⬅️ ADR-0017 (Rejection of mDNS Discovery)](adr-0017-rejection-of-mdns-printer-discovery.md) | [ADR Index](readme.md) | [ADR-0019 (Serial Transport Segregation) ➡️](adr-0019-segregation-of-serial-rs232-transport-satellite.md)
 
 ---
 
@@ -45,4 +45,4 @@ We mandate an **ephemeral connection lifecycle** per `PrintAsync` invocation:
 
 ---
 
-> **Navigation:** [⬅️ ADR-0017 (Rejection of mDNS Discovery)](adr-0017-rejection-of-mdns-printer-discovery.md) | [ADR Index](README.md) | [ADR-0019 (Serial Transport Segregation) ➡️](adr-0019-segregation-of-serial-rs232-transport-satellite.md)
+> **Navigation:** [⬅️ ADR-0017 (Rejection of mDNS Discovery)](adr-0017-rejection-of-mdns-printer-discovery.md) | [ADR Index](readme.md) | [ADR-0019 (Serial Transport Segregation) ➡️](adr-0019-segregation-of-serial-rs232-transport-satellite.md)

@@ -8,9 +8,6 @@ using EscPosConverter = EricksonLopez.Printing.EscPos.Imaging.MonochromeBitmapCo
 
 namespace EricksonLopez.Printing.EscPos.Imaging.Tests;
 
-/// <summary>
-/// Hardening, fuzzing, and boundary safety test suite for the ESC/POS Imaging pipeline.
-/// </summary>
 public sealed class EscPosImagingAuditTests
 {
     [Fact]
@@ -431,7 +428,7 @@ public sealed class EscPosImagingAuditTests
     }
 
     [Fact]
-    public void ConvertRgbToPacked1Bit_AlgorithmsExecute()
+    public void ConvertRgbToPacked1Bit_ValidAlgorithms_ExecutesWithoutError()
     {
         byte[] gray = [0, 0, 255, 255, 0, 0, 255, 255];
         var thresh = EscPosConverter.ConvertRgbToPacked1Bit(8, 1, gray, 1, EscPosDitherAlgorithm.Threshold);

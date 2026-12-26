@@ -1,6 +1,6 @@
 # ZPL II Command Reference — EricksonLopez.Printing.Zpl
 
-> **Navigation:** [⬅️ ESC/POS Reference](escpos-command-reference.md) | [Documentation Index](README.md) | [Next: SignalR Web-to-Edge Guide ➡️](web-to-edge-guide.md)
+> **Navigation:** [⬅️ ESC/POS Reference](escpos-command-reference.md) | [Documentation Index](readme.md) | [Next: SignalR Web-to-Edge Guide ➡️](web-to-edge-guide.md)
 
 ---
 
@@ -123,4 +123,4 @@ builder.Image(x: 50, y: 50, logoBmp, ZplDitherAlgorithm.FloydSteinberg);
 
 ---
 
-> **Navigation:** [⬅️ ESC/POS Reference](escpos-command-reference.md) | [Documentation Index](README.md) | [Next: SignalR Web-to-Edge Guide ➡️](web-to-edge-guide.md)
+> **Navigation:** [⬅️ ESC/POS Reference](escpos-command-reference.md) | [Documentation Index](readme.md) | [Next: SignalR Web-to-Edge Guide ➡️](web-to-edge-guide.md)

@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0020: Physical Idempotency and Non-Retryable Transmission Errors
 
-> **Navigation:** [⬅️ ADR-0019 (Serial Transport Segregation)](adr-0019-segregation-of-serial-rs232-transport-satellite.md) | [ADR Index](README.md) | [ADR-0021 (Pooled TCP Transport) ➡️](adr-0021-pooled-tcp-transport-for-high-throughput.md)
+> **Navigation:** [⬅️ ADR-0019 (Serial Transport Segregation)](adr-0019-segregation-of-serial-rs232-transport-satellite.md) | [ADR Index](readme.md) | [ADR-0021 (Pooled TCP Transport) ➡️](adr-0021-pooled-tcp-transport-for-high-throughput.md)
 
 ---
 
@@ -44,4 +44,4 @@ We establish physical idempotency guidelines and distinct error taxonomy:
 
 ---
 
-> **Navigation:** [⬅️ ADR-0019 (Serial Transport Segregation)](adr-0019-segregation-of-serial-rs232-transport-satellite.md) | [ADR Index](README.md) | [ADR-0021 (Pooled TCP Transport) ➡️](adr-0021-pooled-tcp-transport-for-high-throughput.md)
+> **Navigation:** [⬅️ ADR-0019 (Serial Transport Segregation)](adr-0019-segregation-of-serial-rs232-transport-satellite.md) | [ADR Index](readme.md) | [ADR-0021 (Pooled TCP Transport) ➡️](adr-0021-pooled-tcp-transport-for-high-throughput.md)

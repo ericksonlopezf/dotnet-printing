@@ -1,7 +1,7 @@
 <!-- Copyright © Erickson Lopez. MIT License. -->
 # ADR-0009: Graphic Processing Isolation in Satellite Packages
 
-> **Navigation:** [⬅️ ADR-0008 (DI Lifecycles & Serial Concurrency)](adr-0008-di-client-lifecycles-and-serial-concurrency.md) | [ADR Index](README.md) | [Next: ADR-0010 (Structured Observability) ➡️](adr-0010-structured-logging-and-observability.md)
+> **Navigation:** [⬅️ ADR-0008 (DI Lifecycles & Serial Concurrency)](adr-0008-di-client-lifecycles-and-serial-concurrency.md) | [ADR Index](readme.md) | [Next: ADR-0010 (Structured Observability) ➡️](adr-0010-structured-logging-and-observability.md)
 
 ---
 
@@ -36,4 +36,4 @@ Embedding these dependencies into the core `EricksonLopez.Printing` package woul
 
 ---
 
-> **Navigation:** [⬅️ ADR-0008 (DI Lifecycles & Serial Concurrency)](adr-0008-di-client-lifecycles-and-serial-concurrency.md) | [ADR Index](README.md) | [Next: ADR-0010 (Structured Observability) ➡️](adr-0010-structured-logging-and-observability.md)
+> **Navigation:** [⬅️ ADR-0008 (DI Lifecycles & Serial Concurrency)](adr-0008-di-client-lifecycles-and-serial-concurrency.md) | [ADR Index](readme.md) | [Next: ADR-0010 (Structured Observability) ➡️](adr-0010-structured-logging-and-observability.md)

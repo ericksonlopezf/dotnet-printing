@@ -2,6 +2,9 @@
 namespace EricksonLopez.Printing.Tests;
 
 using System;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using AwesomeAssertions;
 using EricksonLopez.Printing;
 using Microsoft.Extensions.DependencyInjection;

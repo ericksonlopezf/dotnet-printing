@@ -38,21 +38,25 @@ public sealed class ZplPrintDocument : IPrintDocument
     /// <inheritdoc />
     public byte[] GetBytes()
     {
-        if (_bytesCache == null)
+        var cached = Volatile.Read(ref _bytesCache);
+        if (cached is not null)
         {
-            _bytesCache = Encoding.UTF8.GetBytes(_zplContent);
+            return cached;
         }
-        return _bytesCache;
+
+        var encoded = Encoding.UTF8.GetBytes(_zplContent);
+        return Interlocked.CompareExchange(ref _bytesCache, encoded, null) ?? encoded;
     }
 
     /// <inheritdoc />
-    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/></exception>
+    public ReadOnlyMemory<byte> GetMemory() => GetBytes().AsMemory();
+
+    /// <inheritdoc />
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     public async ValueTask WriteToAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        // Stryker disable once Statement : Redundant with StreamWriter parameter validation
         ArgumentNullException.ThrowIfNull(stream);
-        using var sw = new StreamWriter(stream, new UTF8Encoding(false), bufferSize: 4096, leaveOpen: true);
-        await sw.WriteAsync(_zplContent.AsMemory(), cancellationToken).ConfigureAwait(false);
-        await sw.FlushAsync(cancellationToken).ConfigureAwait(false);
+        await stream.WriteAsync(GetMemory(), cancellationToken).ConfigureAwait(false);
+        await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
     }
 }

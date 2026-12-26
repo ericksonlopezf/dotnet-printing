@@ -9,15 +9,15 @@ using EricksonLopez.Printing.Zpl;
 
 namespace EricksonLopez.Printing.Showcase.Levels;
 
-/// <summary>
-/// Demonstrates throughput benchmarks, memory pooling efficiency, and zero-LOH allocation streaming.
-/// </summary>
-public static class Level07ScalabilityAndThroughput
+public sealed class Level07ScalabilityAndThroughput : ILevel
 {
-    /// <summary>
-    /// Executes the scalability and throughput showcase demonstration asynchronously.
-    /// </summary>
-    public static async Task RunAsync()
+    public int LevelNumber => 7;
+
+    public string Title => "High-Throughput, Zero-Allocation & Scalability";
+
+    public Task RunAsync() => ExecuteAsync();
+
+    public static async Task ExecuteAsync()
     {
         Console.WriteLine("\n================================================================================");
         Console.WriteLine("  LEVEL 07: SCALABILITY & THROUGHPUT — MEMORY POOLING & STREAMING");
