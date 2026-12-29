@@ -984,7 +984,7 @@ The test suite undergoes automated code coverage analysis via Coverlet and mutat
 | **Line Coverage** | $\ge 90\%$ | **95.6%** (1,594 / 1,667 lines) | ✅ Surpassed |
 | **Branch Coverage** | $\ge 80\%$ | **84.1%** (190 / 226 branches) | ✅ Surpassed |
 | **Stryker Mutation Score** | $\ge 95\%$ (`break: 95`) | **96.14%** (1,820 / 1,893 mutants across 8 packages) | ✅ Surpassed |
-| **Total Automated Tests** | - | **775 tests across 9 suites** | ✅ Passing (`net10.0`) |
+| **Total Automated Tests** | - | **588 AST test methods (`506 [Fact]` + `82 [Theory]`, `775` runtime cases across 9 suites)** | ✅ Passing (`net10.0`; no dedicated `AotSmokeTest` binary) |
 
 ---
 

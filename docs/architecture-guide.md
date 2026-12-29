@@ -13,7 +13,7 @@ The `EricksonLopez.Printing` ecosystem is engineered around five fundamental pri
    Complete elimination of dependencies on proprietary graphics runtimes or OS desktop print spoolers (such as GDI+, `System.Drawing`, or `winspool.drv`), enabling identical execution across Linux (Alpine, Debian, Ubuntu), Docker, Kubernetes, macOS, and Windows.
 
 2. **Zero Runtime Reflection & Native AOT Compatibility**:
-   All libraries are engineered for Ahead-of-Time compilation (`PublishAot=true`), with zero unpreserved reflection or dynamic code generation on hot execution paths.
+   Seven of the eight libraries (Core, `EscPos`, `EscPos.Imaging`, `EscPos.Status`, `Zpl`, `Zpl.Imaging`, and `Serial`) declare `IsAotCompatible=true` and `EnableTrimAnalyzer=true` for Native AOT (`PublishAot=true`) with zero unpreserved reflection or dynamic code generation on hot paths (`EricksonLopez.Printing.SignalR` targets central ASP.NET Core hosts with `IsAotCompatible=false`).
 
 3. **Railway-Oriented Functional Error Handling**:
    Hardware and network I/O operations report outcomes via `Result<bool>` and `Error` types from `EricksonLopez.Result`. Network disconnects and printer hardware faults are modeled as expected domain states rather than unhandled control-flow exceptions.

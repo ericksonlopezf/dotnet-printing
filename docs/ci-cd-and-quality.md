@@ -38,7 +38,7 @@ flowchart TD
 
     subgraph Distribution["5. Packaging & Distribution (publish.yml)"]
         PackFinal["dotnet pack -c Release (Generates .nupkg & .snupkg)"]
-        StrongName["Strong Name Signing (SNK_KEY / PublicSign=false)"]
+        StrongName["Strong Name Signing (EricksonLopez.snk / PublicSign=false)"]
         Attest["Sigstore Attestation (actions/attest-build-provenance)"]
         NuGetLogin["NuGet OIDC Login (NuGet/login)"]
         NuGetPush["dotnet nuget push --source api.nuget.org --skip-duplicate"]
@@ -148,11 +148,11 @@ All automated pipelines are located in `.github/workflows/`. Every workflow runs
   * **Job 1: `mutation-gate-check`:** Executes Node.js release gate script `scripts/verify-mutation-gate.js` via `actions/github-script@v7`. Assesses whether the evaluated commit on `main` meets the 95% mutation score baseline.
   * **Job 2: `stryker-gate` (Conditional):** If `needs_stryker == 'true'`, invokes reusable workflow `./.github/workflows/mutation-testing.yml` with `mutation-level: "Standard"` and `run-all: true`.
   * **Job 3: `publish`:** Runs only if mutation quality checks succeed.
-    1. Restores the full Strong Name Key (`SNK_KEY` secret, `PublicSign=false`).
+    1. Signs all assemblies using committed `EricksonLopez.snk` (`PublicSign=false`, `PublicKeyToken=f3a287785b2818a1`).
     2. Builds solution in `Release` configuration (`--no-restore /warnaserror`) and runs tests with OpenCover coverage (uploaded via `CODECOV_TOKEN`).
-    3. Packs all 8 packages into `./nupkgs/` and shreds the temporary private `.snk` key (`git checkout -- EricksonLopez.snk`).
-    4. Emits Sigstore Build Provenance Attestations (`actions/attest-build-provenance`) for `./nupkgs/*.nupkg` and `.snupkg`.
-    5. Authenticates to NuGet.org via OpenID Connect (`NuGet/login`) and pushes packages:
+    3. Packs all 8 packages into `./nupkgs/` cleanly under `-p:ContinuousIntegrationBuild=true`.
+    4. Emits Sigstore Build Provenance Attestations (`actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8`, `v4.2.2`) for `./nupkgs/*.nupkg` and `.snupkg`.
+    5. Authenticates to NuGet.org via OpenID Connect (`NuGet/login@8d196754b4036150537f80ac539e15c2f1028841`, `v1.2.0`) and pushes packages:
        ```bash
        dotnet nuget push ./nupkgs/*.nupkg \
          --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
@@ -161,9 +161,8 @@ All automated pipelines are located in `.github/workflows/`. Every workflow runs
        ```
     6. Creates a GitHub Release (`softprops/action-gh-release`) when triggered by a `v*.*.*` tag.
 * **Secrets Referenced in Workflow:**
-  * `SNK_KEY`: Base64-encoded Strong Name RSA private key required for official non-public-signed release assemblies.
   * `CODECOV_TOKEN`: Codecov upload token for the `publish-gate` coverage report.
-  * *(NuGet publishing authenticates via short-lived OIDC tokens from `NuGet/login` rather than a static NuGet API key secret.)*
+  * *(Assembly strong-name signing uses Standard 2A committed `EricksonLopez.snk`; NuGet publishing authenticates via short-lived OIDC tokens from `NuGet/login` rather than a static NuGet API key secret.)*
 
 ---
 
